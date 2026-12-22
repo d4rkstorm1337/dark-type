@@ -208,6 +208,7 @@ fn main() {
                 menu::update_menu_texts,
                 menu::animate_menu_stars,
                 cracktro::animate_cracktro,
+                cracktro::animate_cracktro_overlays,
             )
                 .run_if(in_state(GameState::Menu)),
         )

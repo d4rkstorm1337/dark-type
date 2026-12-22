@@ -17,6 +17,8 @@ use bevy::{
 
 use crate::menu::{MenuAction, MenuButton, MenuClicks};
 
+const BOUNCE_TEXT: &str =
+    "   Greeting to the old school scene : CORE, RAZOR1911 we know who you are :)   ";
 const TICKER_TEXT: &str = "  DARK-TYPE PRESENTS ... HOMEMADE CODE & GFX - CODE : RUST + BEVY 0.20 ... GFX : BLENDER 5.2 + PROCEDURAL PANELS ... MENU TUNE : MAK.XM / CLASS05 ... CHIPTUNE SYNTH FOR CHAPTERS & SFX ... RAY TRACING : SOLARI ... GREETINGS TO ALL SCENERS AND RETRO PILOTS ... PRESS ESC OR CLICK RETOUR TO EXIT THE DEMO ...   ";
 
 const CREDIT_LINES: &[&str] = &[
@@ -127,6 +129,22 @@ pub struct VuPeak {
 
 #[derive(Component)]
 pub struct CracktroBandStar {
+    pub index: usize,
+}
+
+#[derive(Component)]
+pub struct CracktroBounceChar {
+    pub index: usize,
+}
+
+#[derive(Component)]
+pub struct CracktroSpinLogo {
+    pub side: u8,
+}
+
+#[derive(Component)]
+pub struct CracktroSpinLetter {
+    pub side: u8,
     pub index: usize,
 }
 
@@ -372,6 +390,96 @@ pub fn spawn_cracktro(
             ));
         }
     });
+
+    // 6b) Bouncing scroller par-dessus les copper bars du bas
+    c.spawn((
+        Node {
+            position_type: PositionType::Absolute,
+            left: percent(0),
+            top: percent(88.8),
+            width: percent(100),
+            height: vh(7.4),
+            overflow: Overflow::clip(),
+            border: UiRect::vertical(px(1.0)),
+            ..default()
+        },
+        BackgroundColor(Color::srgba(0.0, 0.0, 0.0, 0.18)),
+        BorderColor::all(Color::srgba(0.3, 0.85, 1.0, 0.22)),
+    ))
+    .with_children(|view| {
+        for (i, ch) in BOUNCE_TEXT.chars().enumerate() {
+            if ch == ' ' {
+                continue;
+            }
+            view.spawn((
+                Text::new(ch.to_string()),
+                TextFont {
+                    font: assets.font_pixel.clone().into(),
+                    font_size: FontSize::Vh(1.9),
+                    ..default()
+                },
+                TextColor(Color::srgb(1.0, 0.85, 0.5)),
+                shadow(),
+                TextLayout::no_wrap(),
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: px(0),
+                    top: px(0),
+                    ..default()
+                },
+                UiTransform::default(),
+                CracktroBounceChar { index: i },
+            ));
+        }
+    });
+
+    // 6c) Logos pixel « IDIOTSQUAD » qui tournoient dans les coins haut gauche et haut droit
+    for (side, right_side, border_col) in [
+        (0u8, false, Color::srgba(1.0, 0.35, 0.85, 0.62)),
+        (1u8, true, Color::srgba(0.35, 0.85, 1.0, 0.62)),
+    ] {
+        let mut node = Node {
+            position_type: PositionType::Absolute,
+            left: Val::Auto,
+            right: Val::Auto,
+            top: vh(6.8),
+            width: vh(16.8),
+            height: vh(4.8),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            column_gap: vh(0.10),
+            border: UiRect::all(px(1.0)),
+            border_radius: BorderRadius::all(px(6.0)),
+            ..default()
+        };
+        if right_side {
+            node.right = vh(1.8);
+        } else {
+            node.left = vh(1.8);
+        }
+        c.spawn((
+            node,
+            BackgroundColor(Color::srgba(0.015, 0.008, 0.04, 0.55)),
+            BorderColor::all(border_col),
+            UiTransform::default(),
+            CracktroSpinLogo { side },
+        ))
+        .with_children(|logo| {
+            for (i, ch) in "IDIOTSQUAD".chars().enumerate() {
+                logo.spawn((
+                    Text::new(ch.to_string()),
+                    TextFont {
+                        font: assets.font_pixel.clone().into(),
+                        font_size: FontSize::Vh(1.35),
+                        ..default()
+                    },
+                    TextColor(Color::srgb(1.0, 0.8, 0.95)),
+                    shadow(),
+                    CracktroSpinLetter { side, index: i },
+                ));
+            }
+        });
+    }
 
     // 7) Bouton RETOUR (même style hexagonal que les boutons du menu)
     c.spawn((
@@ -784,5 +892,69 @@ pub fn animate_cracktro(
     for mut c in &mut hint_q {
         let a = 0.55 + 0.45 * (t * 4.2).sin().abs();
         c.0 = Color::srgba(0.55, 0.9, 1.0, a);
+    }
+}
+
+/// Anime les équipements de la cracktro : bouncing scroller sur les rasters du bas
+/// et logos « IDIOTSQUAD » qui tournoient dans les coins supérieurs.
+pub fn animate_cracktro_overlays(
+    time: Res<Time>,
+    ui_state: Res<crate::menu::MenuUiState>,
+    clock: Res<CracktroClock>,
+    window_q: Query<&Window>,
+    mut bounce_q: Query<
+        (&CracktroBounceChar, &mut UiTransform, &mut TextColor),
+        (Without<CracktroSpinLogo>, Without<CracktroSpinLetter>),
+    >,
+    mut spin_q: Query<(&CracktroSpinLogo, &mut UiTransform), Without<CracktroBounceChar>>,
+    mut spin_letters_q: Query<(&CracktroSpinLetter, &mut TextColor), Without<CracktroBounceChar>>,
+) {
+    if !ui_state.credits_open {
+        return;
+    }
+    let t = time.elapsed_secs();
+    // Bouncing scroller par-dessus les rasters du bas : sauts paraboliques décalés
+    let bounce_aspect = window_q
+        .single()
+        .map(|w| w.width() / w.height().max(1.0))
+        .unwrap_or(16.0 / 9.0);
+    let bounce_view_vh = bounce_aspect * 100.0;
+    let bounce_advance = 2.12;
+    let bounce_total = BOUNCE_TEXT.chars().count() as f32 * bounce_advance;
+    let bounce_span = bounce_total + bounce_view_vh + 34.0;
+    let bounce_speed = 28.0;
+    let bounce_progress = clock.open_age * bounce_speed + (bounce_view_vh - 16.0);
+    let bounce_phase = bounce_progress - (bounce_progress / bounce_span).floor() * bounce_span;
+    let bounce_x_start = bounce_view_vh + 12.0 - bounce_phase;
+    let bounce_ground_vh = 7.4 - 1.9 - 0.35;
+    for (ch, mut tf, mut color) in &mut bounce_q {
+        let idx = ch.index as f32;
+        let x = bounce_x_start + idx * bounce_advance;
+        let hop = (t * 2.3 + idx * 0.085).fract();
+        let arc = 1.0 - (2.0 * hop - 1.0).powi(2);
+        let y = bounce_ground_vh - 2.55 * arc;
+        tf.translation = Val2::new(vh(x), vh(y));
+        tf.rotation = Rot2::radians(0.16 * (2.0 * hop - 1.0));
+        let hue = (48.0 + 110.0 * (idx * 0.11 + t * 2.6).sin()).rem_euclid(360.0);
+        color.0 = Color::hsl(hue, 0.9, 0.62 + 0.10 * arc);
+    }
+
+    // Logos « IDIOTSQUAD » qui tournoient en haut à gauche et à droite
+    for (logo, mut tf) in &mut spin_q {
+        let dir = if logo.side == 0 { 1.0 } else { -1.0 };
+        tf.rotation = Rot2::radians(clock.open_age * 1.45 * dir);
+        let pulse = 1.0 + 0.07 * (clock.open_age * 3.4 + logo.side as f32 * 1.7).sin();
+        tf.scale = Vec2::splat(pulse);
+        tf.translation = Val2::new(
+            Val::Px(0.0),
+            vh(0.35 * (clock.open_age * 1.7 + logo.side as f32 * 2.1).sin()),
+        );
+    }
+    for (letter, mut color) in &mut spin_letters_q {
+        let i = letter.index as f32;
+        let base = if letter.side == 0 { 315.0 } else { 190.0 };
+        let hue =
+            (base + 55.0 * (clock.open_age * 2.4 + i * 0.35).sin() + i * 9.0).rem_euclid(360.0);
+        color.0 = Color::hsl(hue, 0.85, 0.68);
     }
 }

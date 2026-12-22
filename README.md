@@ -131,6 +131,13 @@ années 2000, avec les crédits du projet animés par-dessus des effets GPU et U
   LED arrondies (`assets/ui/vu_led.png`) teintées vert/jaune/rouge, et une ligne de crête lumineuse
   (`assets/ui/vu_peak.png`) qui monte et redescend avec maintien. Le niveau est synthétisé en rythme
   sur le tempo 125 BPM du thème de menu `MAK.XM` (pulsation kick + oscillations par canal).
+- **Bouncing scroller sur les rasters du bas** : par-dessus les copper bars (bandeau
+  translucide clippé à ~89 % de la hauteur), un second défilement horizontal (28 vh/s) fait
+  rebondir chaque caractère en sauts paraboliques décalés avec bascule et couleur or/vert/cyan :
+  message « Greeting to the old school scene : CORE, RAZOR1911 we know who you are :) ».
+- **Logos « IDIOTSQUAD »** : deux plaques pixel (police Press Start 2P, lettres multicolores
+  animées, halo rose à gauche / cyan à droite) tournoient en sens inverse dans les coins
+  supérieurs gauche et droit, avec pulsation et léger flottement.
 - **Sine scroller** en bas : long texte pixel défilant **lentement** en boucle (16 vh/s, ~3,5×
   plus lent qu'avant) dans un bandeau bordé cyan clippé. Chaque caractère est un nœud texte
   indépendant positionné sur une **onde sinusoïdale** (amplitude ~1,15 vh, longueur d'onde ~17 vh,

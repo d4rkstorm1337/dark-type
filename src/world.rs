@@ -258,6 +258,7 @@ pub fn configure_camera(commands: &mut Commands, entity: Entity, quality: Qualit
             ));
         }
     }
+    #[cfg(not(target_os = "freebsd"))]
     if rt {
         use bevy::camera::Exposure;
         use bevy::{
@@ -775,6 +776,7 @@ pub fn animate_menu_camera(
 }
 
 /// Ajoute automatiquement les maillages à la scène ray-tracée (Solari) quand le RT est actif.
+#[cfg(not(target_os = "freebsd"))]
 pub fn sync_raytracing_meshes(
     mut commands: Commands,
     rt: Res<RtEnabled>,
@@ -795,3 +797,7 @@ pub fn sync_raytracing_meshes(
             .insert(bevy::solari::prelude::RaytracingMesh3d(mesh.0.clone()));
     }
 }
+
+/// Pas de ray tracing sur PS5 : système no-op qui garde le même point d'ancrage.
+#[cfg(target_os = "freebsd")]
+pub fn sync_raytracing_meshes() {}

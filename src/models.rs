@@ -89,6 +89,7 @@ pub fn spawn_player_ship(
                 },
             ));
             if rt {
+                #[cfg(not(target_os = "freebsd"))]
                 e.insert(bevy::solari::prelude::RaytracingMesh3d(a.cone.clone()));
             }
         }
@@ -102,6 +103,7 @@ pub fn spawn_player_ship(
             crate::world::NoRaytrace,
         ));
         if rt {
+            #[cfg(not(target_os = "freebsd"))]
             e.insert(bevy::solari::prelude::RaytracingMesh3d(a.sphere.clone()));
         }
         // Lumière d'appoint (cyan pour P1, dorée pour P2)
@@ -129,6 +131,7 @@ pub fn spawn_player_ship(
                     Transform::from_xyz(-1.55, 0.9 * sy, 1.2).with_scale(Vec3::splat(0.3)),
                 ));
                 if rt {
+                    #[cfg(not(target_os = "freebsd"))]
                     e.insert(bevy::solari::prelude::RaytracingMesh3d(a.ico.clone()));
                 }
             }

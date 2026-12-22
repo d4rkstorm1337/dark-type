@@ -1,0 +1,16 @@
+[build]
+target = "ps5/x86_64-sie-ps5-std.json"
+
+[target.x86_64-sie-ps5-std]
+linker = "/home/tam/Projets/ps5/ps5-payload-sdk/bin/prospero-clang"
+rustflags = ["-Zunstable-options", "--cfg", "mio_unsupported_force_waker_pipe", "-C", "link-arg=-lunwind"]
+
+[unstable]
+build-std = ["std", "panic_abort"]
+json-target-spec = true
+
+[env]
+CC_x86_64-sie-ps5-std = "/home/tam/Projets/ps5/ps5-payload-sdk/bin/prospero-clang"
+AR_x86_64-sie-ps5-std = "/home/tam/Projets/ps5/ps5-payload-sdk/bin/prospero-ar"
+LLVM_CONFIG = "/usr/bin/llvm-config"
+PS5_PAYLOAD_SDK = "/home/tam/Projets/ps5/ps5-payload-sdk"

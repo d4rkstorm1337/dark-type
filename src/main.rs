@@ -1,4 +1,8 @@
 mod assets;
+#[cfg(not(target_os = "freebsd"))]
+mod audio;
+#[cfg(target_os = "freebsd")]
+#[path = "audio_ps5.rs"]
 mod audio;
 mod combat;
 mod controls;
@@ -20,9 +24,12 @@ use bevy::{
     asset::AssetPlugin,
     prelude::*,
     render::{RenderPlugin, render_resource::WgpuFeatures, settings::WgpuSettings},
-    solari::prelude::SolariPlugins,
     window::PresentMode,
 };
+#[cfg(not(target_os = "freebsd"))]
+use bevy::solari::prelude::SolariPlugins;
+#[cfg(target_os = "freebsd")]
+use ps5_std_rt as _;
 
 use crate::core::{
     Args, CameraShake, GameState, Notice, PerfStats, Quality, Rng, RtEnabled, Run, ScreenFlash,
@@ -42,6 +49,7 @@ fn main() {
     let initial_state = GameState::Boot;
 
     let mut features = WgpuFeatures::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES;
+    #[cfg(not(target_os = "freebsd"))]
     if args.rt {
         features |= SolariPlugins::required_wgpu_features();
     }
@@ -79,6 +87,14 @@ fn main() {
                 ..default()
             }),
     );
+    #[cfg(target_os = "freebsd")]
+    {
+        // Pas de winit sur PS5 : la boucle est pilotée par la présentation vidéo.
+        app.add_plugins(bevy::app::ScheduleRunnerPlugin::run_loop(
+            std::time::Duration::from_secs_f64(1.0 / 60.0),
+        ));
+    }
+    #[cfg(not(target_os = "freebsd"))]
     if args.rt {
         app.add_plugins(SolariPlugins);
     }

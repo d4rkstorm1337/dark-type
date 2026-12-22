@@ -6,9 +6,10 @@ use bevy::{
     image::{Image, ImageSampler},
     prelude::*,
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
-    solari::prelude::RaytracingMesh3d,
     world_serialization::WorldAsset,
 };
+#[cfg(not(target_os = "freebsd"))]
+use bevy::solari::prelude::RaytracingMesh3d;
 
 use crate::core::WeaponKind;
 
@@ -151,9 +152,12 @@ pub fn add_part(
     tf: Transform,
 ) {
     let mut e = p.spawn((Mesh3d(mesh.clone()), MeshMaterial3d(mat.clone()), tf));
+    #[cfg(not(target_os = "freebsd"))]
     if rt {
         e.insert(RaytracingMesh3d(mesh.clone()));
     }
+    #[cfg(target_os = "freebsd")]
+    let _ = rt;
 }
 
 // ---------------------------------------------------------------------------

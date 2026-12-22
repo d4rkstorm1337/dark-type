@@ -17,10 +17,10 @@ use bevy::{
 
 use crate::menu::{MenuAction, MenuButton, MenuClicks};
 
-const TICKER_TEXT: &str = "  DARK-TYPE / VOID LANCE PRESENTS ... HOMEMADE CODE & GFX - CODE : RUST + BEVY 0.20 ... GFX : BLENDER 5.2 + PROCEDURAL PANELS ... MENU TUNE : MAK.XM / CLASS05 ... CHIPTUNE SYNTH FOR CHAPTERS & SFX ... RAY TRACING : SOLARI ... GREETINGS TO ALL SCENERS AND RETRO PILOTS ... PRESS ESC OR CLICK RETOUR TO EXIT THE DEMO ...   ";
+const TICKER_TEXT: &str = "  DARK-TYPE PRESENTS ... HOMEMADE CODE & GFX - CODE : RUST + BEVY 0.20 ... GFX : BLENDER 5.2 + PROCEDURAL PANELS ... MENU TUNE : MAK.XM / CLASS05 ... CHIPTUNE SYNTH FOR CHAPTERS & SFX ... RAY TRACING : SOLARI ... GREETINGS TO ALL SCENERS AND RETRO PILOTS ... PRESS ESC OR CLICK RETOUR TO EXIT THE DEMO ...   ";
 
 const CREDIT_LINES: &[&str] = &[
-    "DARK-TYPE  //  VOID LANCE",
+    "DARK-TYPE  //  3D SHOOT'EM UP",
     "",
     "ACCUEIL : ILLUSTRATION DARK-TYPE FOURNIE PAR LE JOUEUR",
     "VAISSEAUX, ENNEMIS & BOSS : MODELISES DANS BLENDER 5.2 - EXPORT GLB",
@@ -54,6 +54,9 @@ pub struct CracktroAssets {
     pub font_pixel: Handle<Font>,
     pub font_body: Handle<Font>,
     pub ball: Handle<Image>,
+    pub vu_panel: Handle<Image>,
+    pub vu_led: Handle<Image>,
+    pub vu_peak: Handle<Image>,
 }
 
 pub fn setup_cracktro_assets(
@@ -68,6 +71,9 @@ pub fn setup_cracktro_assets(
         font_pixel: asset_server.load("fonts/PressStart2P-Regular.ttf"),
         font_body: asset_server.load("fonts/Rajdhani-Bold.ttf"),
         ball: asset_server.load("ui/vectorball.png"),
+        vu_panel: asset_server.load("ui/vu_panel.png"),
+        vu_led: asset_server.load("ui/vu_led.png"),
+        vu_peak: asset_server.load("ui/vu_peak.png"),
     });
 }
 
@@ -112,6 +118,16 @@ pub struct VectorBall {
 pub struct VuSegment {
     pub panel: u8,
     pub seg: u8,
+}
+
+#[derive(Component)]
+pub struct VuPeak {
+    pub panel: u8,
+}
+
+#[derive(Component)]
+pub struct CracktroBandStar {
+    pub index: usize,
 }
 
 const VU_SEGS: usize = 12;
@@ -312,6 +328,25 @@ pub fn spawn_cracktro(
         BorderColor::all(Color::srgba(0.25, 0.85, 1.0, 0.85)),
     ))
     .with_children(|view| {
+        // Starfield horizontal : traînées lumineuses derrière le texte
+        for i in 0..64usize {
+            let f = i as f32;
+            let r2 = (f * 0.7548776 + 0.41).fract();
+            let r3 = (f * 0.5698403 + 0.27).fract();
+            view.spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: px(0),
+                    top: vh(0.35 + r2 * 5.3),
+                    width: vh(1.2 + r3 * 2.4),
+                    height: vh(if r3 > 0.72 { 0.22 } else { 0.13 }),
+                    border_radius: BorderRadius::all(px(2.0)),
+                    ..default()
+                },
+                BackgroundColor(Color::srgba(0.55, 0.9, 1.0, 0.5)),
+                CracktroBandStar { index: i },
+            ));
+        }
         for (i, ch) in TICKER_TEXT.chars().enumerate() {
             if ch == ' ' {
                 continue;
@@ -396,21 +431,8 @@ pub fn spawn_cracktro(
         ));
     });
 
-    // 9) VU-mètres stéréo segmentés (LED vert/jaune/rouge), un panneau par canal
-    for (panel, title, left, accent) in [
-        (
-            0u8,
-            "VU-METRE - CANAL GAUCHE",
-            4.0f32,
-            Color::srgb(0.52, 0.9, 1.0),
-        ),
-        (
-            1u8,
-            "VU-METRE - CANAL DROIT",
-            79.0f32,
-            Color::srgb(1.0, 0.8, 0.35),
-        ),
-    ] {
+    // 9) VU-mètres stéréo habillés : panneau verre/métal, LED arrondies, ligne de crête
+    for (panel, left) in [(0u8, 4.0f32), (1u8, 79.0f32)] {
         c.spawn((
             Node {
                 position_type: PositionType::Absolute,
@@ -418,31 +440,20 @@ pub fn spawn_cracktro(
                 top: percent(70.3),
                 width: percent(17.0),
                 height: vh(15.2),
-                flex_direction: FlexDirection::Column,
-                align_items: AlignItems::Center,
-                padding: UiRect::all(vh(0.55)),
-                row_gap: vh(0.35),
-                border: UiRect::all(px(2.0)),
                 ..default()
             },
-            BackgroundColor(Color::srgba(0.012, 0.008, 0.038, 0.84)),
-            BorderColor::all(Color::srgba(0.32, 0.78, 1.0, 0.55)),
+            ImageNode::new(assets.vu_panel.clone()),
         ))
         .with_children(|p| {
-            p.spawn((
-                Text::new(title),
-                TextFont {
-                    font: assets.font_pixel.clone().into(),
-                    font_size: FontSize::Vh(0.98),
-                    ..default()
-                },
-                TextColor(accent),
-                shadow(),
-            ));
             p.spawn((Node {
-                width: percent(76),
+                position_type: PositionType::Absolute,
+                left: percent(24.2),
+                top: percent(10.5),
+                width: percent(51.6),
+                height: percent(79.0),
                 flex_direction: FlexDirection::ColumnReverse,
-                row_gap: vh(0.26),
+                justify_content: JustifyContent::SpaceBetween,
+                align_items: AlignItems::Center,
                 ..default()
             },))
                 .with_children(|col| {
@@ -450,11 +461,10 @@ pub fn spawn_cracktro(
                         col.spawn((
                             Node {
                                 width: percent(100),
-                                height: vh(0.64),
-                                border_radius: BorderRadius::all(px(2.0)),
+                                height: vh(0.76),
                                 ..default()
                             },
-                            BackgroundColor(Color::srgba(0.03, 0.06, 0.08, 0.85)),
+                            ImageNode::new(assets.vu_led.clone()),
                             VuSegment {
                                 panel,
                                 seg: seg as u8,
@@ -462,6 +472,24 @@ pub fn spawn_cracktro(
                         ));
                     }
                 });
+            p.spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: percent(24.2),
+                    top: percent(10.5),
+                    width: percent(51.6),
+                    height: vh(0.26),
+                    ..default()
+                },
+                ImageNode {
+                    image: assets.vu_peak.clone(),
+                    color: Color::srgba(1.0, 0.95, 0.78, 0.92),
+                    image_mode: NodeImageMode::Stretch,
+                    ..default()
+                },
+                UiTransform::default(),
+                VuPeak { panel },
+            ));
         });
     }
 }
@@ -493,6 +521,7 @@ pub fn animate_cracktro(
             Without<VectorBall>,
             Without<CracktroTickerChar>,
             Without<CracktroCreditLine>,
+            Without<VuPeak>,
         ),
     >,
     mut lines_q: Query<
@@ -501,6 +530,7 @@ pub fn animate_cracktro(
             Without<CracktroLogoLetter>,
             Without<VectorBall>,
             Without<CracktroTickerChar>,
+            Without<VuPeak>,
         ),
     >,
     mut ticker_q: Query<
@@ -512,6 +542,7 @@ pub fn animate_cracktro(
             Without<CracktroPresents>,
             Without<CracktroTagline>,
             Without<CracktroHint>,
+            Without<VuPeak>,
         ),
     >,
     mut balls_q: Query<
@@ -520,9 +551,12 @@ pub fn animate_cracktro(
             Without<CracktroLogoLetter>,
             Without<CracktroCreditLine>,
             Without<CracktroTickerChar>,
+            Without<VuPeak>,
         ),
     >,
-    mut vu_q: Query<(&VuSegment, &mut BackgroundColor)>,
+    mut vu_q: Query<(&VuSegment, &mut ImageNode), Without<VectorBall>>,
+    mut peak_q: Query<(&VuPeak, &mut UiTransform)>,
+    mut star_q: Query<(&CracktroBandStar, &mut Node, &mut BackgroundColor)>,
     mut presents_q: Query<
         &mut TextColor,
         (
@@ -632,36 +666,62 @@ pub fn animate_cracktro(
         }
     }
 
-    // VU-mètres stéréo (LED segmentées, niveau calé sur le tempo 125 BPM de MAK.XM)
-    for (seg, mut bg) in &mut vu_q {
+    // VU-mètres stéréo (LED arrondies teintées + ligne de crête, tempo 125 BPM de MAK.XM)
+    for (seg, mut img) in &mut vu_q {
         let level = vu_level(t, if seg.panel == 0 { 0.0 } else { 1.0 });
         let segf = seg.seg as f32;
         let lit_f = level * VU_SEGS as f32;
         let lit = segf + 0.25 <= lit_f;
-        if lit {
+        img.color = if lit {
             let (r, g, b) = if seg.seg < 6 {
-                (0.14, 1.0, 0.45)
+                (0.20, 1.0, 0.52)
             } else if seg.seg < 9 {
-                (1.0, 0.82, 0.18)
+                (1.0, 0.84, 0.22)
             } else {
-                (1.0, 0.2, 0.24)
+                (1.0, 0.24, 0.28)
             };
-            let near_top = (1.0 - (lit_f - segf).clamp(0.0, 1.0)) * 0.35;
-            bg.0 = Color::srgba(
+            let near_top = (1.0 - (lit_f - segf).clamp(0.0, 1.0)) * 0.32;
+            Color::srgba(
                 (r + near_top).min(1.0),
                 (g + near_top).min(1.0),
                 (b + near_top).min(1.0),
-                0.96,
-            );
+                1.0,
+            )
+        } else if seg.seg < 6 {
+            Color::srgba(0.10, 0.24, 0.16, 0.62)
+        } else if seg.seg < 9 {
+            Color::srgba(0.22, 0.19, 0.08, 0.62)
         } else {
-            bg.0 = if seg.seg < 6 {
-                Color::srgba(0.02, 0.09, 0.055, 0.9)
-            } else if seg.seg < 9 {
-                Color::srgba(0.09, 0.075, 0.02, 0.9)
-            } else {
-                Color::srgba(0.09, 0.025, 0.03, 0.9)
-            };
-        }
+            Color::srgba(0.22, 0.09, 0.10, 0.62)
+        };
+    }
+    for (peak, mut tf) in &mut peak_q {
+        let ch = if peak.panel == 0 { 0.0 } else { 1.0 };
+        let held = vu_level(t - 0.10, ch).max(vu_level(t - 0.22, ch) * 0.94);
+        tf.translation = Val2::new(Val::Px(0.0), vh((1.0 - held) * 12.0 - 0.15));
+    }
+
+    // Starfield horizontal dans le bandeau du scroller (traînées filantes)
+    let star_aspect = window_q
+        .single()
+        .map(|w| w.width() / w.height().max(1.0))
+        .unwrap_or(16.0 / 9.0);
+    let star_view_vh = star_aspect * 100.0;
+    let star_span = star_view_vh + 16.0;
+    for (star, mut node, mut bg) in &mut star_q {
+        let f = star.index as f32;
+        let r1 = (f * 0.6180339 + 0.13).fract();
+        let r2 = (f * 0.7548776 + 0.41).fract();
+        let r3 = (f * 0.5698403 + 0.27).fract();
+        let speed = 38.0 + r1 * 92.0;
+        let dist = (r2 * star_span + t * speed) % star_span;
+        let x = star_span - dist - 6.0;
+        let twinkle = 0.35 + 0.55 * (t * (1.4 + r3 * 3.2) + r1 * 6.283).sin().abs();
+        let long = if speed > 95.0 { 1.7 } else { 1.0 };
+        node.left = vh(x);
+        node.width = vh((0.55 + speed * 0.030 + r3 * 0.5) * long);
+        let hue = 188.0 + r3 * 86.0;
+        bg.0 = Color::hsl(hue, 0.55 + 0.35 * r1, 0.72 + 0.18 * r3).with_alpha(twinkle * 0.85);
     }
 
     // Logo pixel ondulant, chaque lettre saute et change de teinte

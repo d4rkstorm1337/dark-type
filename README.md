@@ -1,4 +1,4 @@
-# VOID LANCE
+# DARK-TYPE
 
 Shoot'em up 3D à scroll horizontal (esprit **R-Type**), écrit en **Rust / Bevy 0.20 / wgpu / Vulkan**,
 avec des vaisseaux, ennemis et boss modélisés dans **Blender 5.2** et exportés en GLB, une
@@ -79,7 +79,7 @@ privé `d4rkstorm1337/dark-type` s'il n'existe pas, configure `origin` et pousse
 python3 tools/publish_github.py
 
 # autre nom de dépôt / compte
-python3 tools/publish_github.py --repo void-lance --owner d4rkstorm1337
+python3 tools/publish_github.py --repo dark-type --owner d4rkstorm1337
 
 # sans prompt (CI / variable d'environnement)
 GITHUB_TOKEN=ghp_xxx python3 tools/publish_github.py --non-interactive
@@ -126,14 +126,17 @@ années 2000, avec les crédits du projet animés par-dessus des effets GPU et U
   - à gauche, un **tore noué (2,3)** de 30 boules en rotation 3D projetée en perspective ;
   - à droite, une **double hélice ADN** de 28 boules (brins or/magenta) en rotation ;
   - taille, luminosité et alpha varient selon la profondeur, teintes arc-en-ciel animées.
-- **VU-mètres stéréo** : deux panneaux à LED segmentées (canal gauche à gauche, canal droit à
-  droite), 12 segments par canal passant du vert au jaune puis au rouge. Le niveau est synthétisé
-  en rythme sur le tempo 125 BPM du thème de menu `MAK.XM` (pulsation kick + oscillations par canal),
-  avec segment de crête plus lumineux et segments éteints assombris par bande de couleur.
+- **VU-mètres stéréo** : deux panneaux stylés en verre/métal (`assets/ui/vu_panel.png`, halo cyan,
+  reflet diagonal, graduations colorées), sans titre ni étiquette de canal. Chaque canal affiche 12
+  LED arrondies (`assets/ui/vu_led.png`) teintées vert/jaune/rouge, et une ligne de crête lumineuse
+  (`assets/ui/vu_peak.png`) qui monte et redescend avec maintien. Le niveau est synthétisé en rythme
+  sur le tempo 125 BPM du thème de menu `MAK.XM` (pulsation kick + oscillations par canal).
 - **Sine scroller** en bas : long texte pixel défilant **lentement** en boucle (16 vh/s, ~3,5×
   plus lent qu'avant) dans un bandeau bordé cyan clippé. Chaque caractère est un nœud texte
   indépendant positionné sur une **onde sinusoïdale** (amplitude ~1,15 vh, longueur d'onde ~17 vh,
   phase mobile, légère rotation suivant la pente) et sa teinte ondule le long de la vague.
+  Derrière le texte, un **starfield horizontal** de 64 traînées lumineuses filantes (vitesses et
+  longueurs variables, scintillement et teintes cyan/bleu) défile dans le bandeau clippé.
 - Bouton **RETOUR** dans le même style hexagonal que le menu + invite clignotante
   `ECHAP / ENTREE / CLIC SUR RETOUR : QUITTER LA DEMO`.
 - Police pixel **Press Start 2P** (SIL OFL, `assets/fonts/PressStart2P-Regular.ttf` et licence
@@ -211,7 +214,7 @@ exportés en **GLB** (matériaux PBR + textures de panneaux intégrées) :
 | Boss 3 — Nova Tyrant | `assets/models/boss_tyrant.glb` | 12 174 faces |
 
 - Script générateur : `tools/blender_build_assets.py` ; scène éditable :
-  `assets/blender/void_lance_assets.blend`.
+  `assets/blender/dark_type_assets.blend`.
 - Textures de coque 512×512 générées par `tools/gen_textures.py` (PIL/numpy), embarquées dans les GLB.
 - Côté Bevy, les GLB sont chargés via `WorldAssetRoot` ; flammes de réacteur, bouclier, lumière
   d'appoint et marqueurs P2 restent des ajouts procéduraux alignés sur le modèle Blender.
@@ -285,10 +288,10 @@ Lecture par rapport aux cibles (extrapolation ; les autres GPU n'ont pas été m
 Reproduire :
 
 ```bash
-./target/release/void_lance --benchmark 10 --boss --chapter 3 --width 1920 --height 1080 --quality high
-./target/release/void_lance --players 2 --benchmark 8 --boss --chapter 3 --width 1920 --height 1080 --quality high
-./target/release/void_lance --benchmark 8 --boss --chapter 3 --width 7680 --height 2160 --quality ultra
-./target/release/void_lance --rt --benchmark 5 --boss --chapter 3 --width 1920 --height 1080 --quality high
+./target/release/dark-type --benchmark 10 --boss --chapter 3 --width 1920 --height 1080 --quality high
+./target/release/dark-type --players 2 --benchmark 8 --boss --chapter 3 --width 1920 --height 1080 --quality high
+./target/release/dark-type --benchmark 8 --boss --chapter 3 --width 7680 --height 2160 --quality ultra
+./target/release/dark-type --rt --benchmark 5 --boss --chapter 3 --width 1920 --height 1080 --quality high
 ```
 
 ## Options en ligne de commande

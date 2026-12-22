@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Publie VOID LANCE / DARK-TYPE sur GitHub (dépôt privé, créé si besoin).
+"""Publie DARK-TYPE sur GitHub (dépôt privé, créé si besoin).
 
 Utilisation typique :
     python3 tools/publish_github.py
-    python3 tools/publish_github.py --repo void-lance
+    python3 tools/publish_github.py --repo dark-type
     GITHUB_TOKEN=... python3 tools/publish_github.py --repo dark-type --non-interactive
 
 IMPORTANT : GitHub n'accepte PLUS le mot de passe du compte pour Git ni pour son API.
@@ -37,7 +37,7 @@ from pathlib import Path
 API = "https://api.github.com"
 DEFAULT_OWNER = "d4rkstorm1337"
 DEFAULT_REPO = "dark-type"
-USER_AGENT = "void-lance-publisher/1.0"
+USER_AGENT = "dark-type-publisher/1.0"
 
 
 def die(msg: str) -> "NoReturn":
@@ -109,7 +109,7 @@ def read_token(non_interactive: bool) -> str:
         )
     print(
         "\nCe script a besoin d'un Personal Access Token GitHub (PAT), PAS de ton mot de passe.\n"
-        "Crée-le ici : https://github.com/settings/tokens/new?scopes=repo&description=VOID-LANCE\n"
+        "Crée-le ici : https://github.com/settings/tokens/new?scopes=repo&description=DARK-TYPE\n"
         "  -> Tokens (classic), cocher « repo », puis copier le token (ghp_...).\n"
     )
     token = getpass.getpass("Token GitHub (saisie invisible) : ").strip()
@@ -254,7 +254,7 @@ def main() -> None:
     parser.add_argument("--repo", default=DEFAULT_REPO, help=f"Nom du dépôt (défaut : {DEFAULT_REPO})")
     parser.add_argument(
         "--description",
-        default="VOID LANCE / DARK-TYPE - shoot'em up 3D Bevy (Vulkan/wgpu), modèles Blender, audio chiptune, coop 2 joueurs",
+        default="DARK-TYPE - shoot'em up 3D Bevy (Vulkan/wgpu), modèles Blender, audio chiptune, coop 2 joueurs",
     )
     parser.add_argument(
         "--make-private",
@@ -268,7 +268,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--commit-message",
-        default="Mise à jour du projet VOID LANCE / DARK-TYPE",
+        default="Mise à jour du projet DARK-TYPE",
         help="Message du commit automatique si des modifications sont présentes.",
     )
     parser.add_argument(

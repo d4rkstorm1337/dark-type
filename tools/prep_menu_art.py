@@ -219,6 +219,119 @@ def build_vectorball():
     print("[ui] vectorball ->", path)
 
 
+def build_vu_assets():
+    """Habillage des VU-mètres : panneau verre/métal, LED arrondie et ligne de crête."""
+    # --- LED (blanche, teintée dans le jeu) ---
+    S = 4
+    W, H = 512 * S, 24 * S
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.rounded_rectangle([10 * S, 3 * S, W - 10 * S, H - 3 * S], radius=9 * S, fill=(255, 255, 255, 130))
+    glow = glow.filter(ImageFilter.GaussianBlur(4 * S))
+    core_mask = Image.new("L", (W, H), 0)
+    md = ImageDraw.Draw(core_mask)
+    md.rounded_rectangle([16 * S, 6 * S, W - 16 * S, H - 6 * S], radius=6 * S, fill=255)
+    arr = np.zeros((H, W, 4), dtype=np.float32)
+    yy = np.linspace(-1, 1, H, dtype=np.float32)[:, None]
+    bright = 0.62 + 0.38 * np.exp(-(yy * 2.3) ** 2)
+    arr[..., :3] = 255.0 * bright[..., None]
+    arr[..., 3] = np.asarray(core_mask, dtype=np.float32) * 1.0
+    core = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
+    led = Image.alpha_composite(glow, core).resize((512, 24), Image.LANCZOS)
+    led.save(os.path.join(UI, "vu_led.png"))
+
+    # --- Ligne de crête lumineuse ---
+    W, H = 512, 20
+    S = 4
+    Wb, Hb = W * S, H * S
+    layer = Image.new("RGBA", (Wb, Hb), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    ld.rounded_rectangle([8 * S, Hb // 2 - 5 * S, Wb - 8 * S, Hb // 2 + 5 * S], radius=5 * S, fill=(255, 255, 255, 230))
+    ld.rounded_rectangle([16 * S, Hb // 2 - 2 * S, Wb - 16 * S, Hb // 2 + 2 * S], radius=2 * S, fill=(255, 255, 255, 255))
+    glow = layer.filter(ImageFilter.GaussianBlur(5 * S))
+    peak = Image.alpha_composite(glow, layer).resize((W, H), Image.LANCZOS)
+    peak.save(os.path.join(UI, "vu_peak.png"))
+
+    # --- Panneau VU (640x320, verre sombre + cadres cyan + graduations colorées) ---
+    W, H = 640 * 2, 320 * 2
+    panel = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    # halo cyan extérieur
+    halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    hd = ImageDraw.Draw(halo)
+    hd.rounded_rectangle([18, 18, W - 18, H - 18], radius=48, outline=(60, 185, 255, 180), width=10)
+    halo = halo.filter(ImageFilter.GaussianBlur(14))
+    panel = Image.alpha_composite(panel, halo)
+
+    # corps en dégradé vertical dans un masque arrondi
+    body_mask = Image.new("L", (W, H), 0)
+    bmd = ImageDraw.Draw(body_mask)
+    bmd.rounded_rectangle([14, 14, W - 14, H - 14], radius=44, fill=255)
+    grad = np.zeros((H, W, 4), dtype=np.float32)
+    t = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None]
+    grad[..., 0] = 10 * (1 - t) + 3 * t
+    grad[..., 1] = 21 * (1 - t) + 7 * t
+    grad[..., 2] = 44 * (1 - t) + 17 * t
+    grad[..., 3] = 246
+    body = Image.fromarray(np.clip(grad, 0, 255).astype(np.uint8), "RGBA")
+    body.putalpha(body_mask)
+    panel = Image.alpha_composite(panel, body)
+
+    d = ImageDraw.Draw(panel, "RGBA")
+    # reflet diagonal en haut
+    sheen = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sheen)
+    sd.polygon([(40, 22), (W * 0.58, 22), (W * 0.38, H * 0.46), (30, H * 0.46)], fill=(130, 210, 255, 26))
+    sheen = sheen.filter(ImageFilter.GaussianBlur(26))
+    sheen.putalpha(Image.composite(sheen.getchannel("A"), Image.new("L", (W, H), 0), body_mask))
+    panel = Image.alpha_composite(panel, sheen)
+    d = ImageDraw.Draw(panel, "RGBA")
+
+    # bordures métal/cyan + liseré interne
+    d.rounded_rectangle([18, 18, W - 18, H - 18], radius=42, outline=(86, 205, 255, 235), width=4)
+    d.rounded_rectangle([30, 30, W - 30, H - 30], radius=34, outline=(170, 238, 255, 105), width=2)
+    # coins renforcés
+    corner = (200, 248, 255, 245)
+    for sx, sy in [(1, 1), (-1, 1), (1, -1), (-1, -1)]:
+        cx = 30 if sx > 0 else W - 30
+        cy = 30 if sy > 0 else H - 30
+        d.line([(cx, cy + sy * 46), (cx, cy), (cx + sx * 58, cy)], fill=corner, width=5, joint="curve")
+        d.line([(cx + sx * 12, cy + sy * 30), (cx + sx * 12, cy + sy * 12), (cx + sx * 30, cy + sy * 12)], fill=(90, 215, 255, 170), width=2)
+
+    # logement central des LED
+    x0, x1 = int(W * 0.235), int(W * 0.765)
+    y0, y1 = int(H * 0.10), int(H * 0.90)
+    d.rounded_rectangle([x0, y0, x1, y1], radius=18, fill=(1, 3, 9, 170), outline=(60, 130, 175, 150), width=3)
+    d.rounded_rectangle([x0 + 8, y0 + 8, x1 - 8, y1 - 8], radius=12, outline=(35, 80, 110, 110), width=2)
+
+    # graduations latérales colorées (12 niveaux)
+    colors = [(30, 235, 125), (30, 235, 125), (30, 235, 125), (30, 235, 125), (30, 235, 125), (30, 235, 125),
+              (250, 220, 55), (250, 220, 55), (250, 220, 55),
+              (255, 120, 40), (255, 120, 40),
+              (255, 60, 75)]
+    for i in range(12):
+        f = (i + 0.5) / 12.0
+        yy = int(y1 - f * (y1 - y0))
+        c = colors[i]
+        long = (i % 3 == 0) or i == 11
+        ln = 34 if long else 22
+        d.line([(x0 - 10, yy), (x0 - 10 - ln, yy)], fill=c + (190,), width=3)
+        d.line([(x1 + 10, yy), (x1 + 10 + ln, yy)], fill=c + (190,), width=3)
+        if long:
+            d.ellipse([x0 - 12 - ln - 5, yy - 4, x0 - 12 - ln + 3, yy + 4], fill=c + (210,))
+            d.ellipse([x1 + 12 + ln - 3, yy - 4, x1 + 12 + ln + 5, yy + 4], fill=c + (210,))
+    # petits taquets haut/bas et LED témoin centrale
+    d.line([(W * 0.30, 48), (W * 0.70, 48)], fill=(120, 225, 255, 90), width=2)
+    d.line([(W * 0.30, H - 48), (W * 0.70, H - 48)], fill=(120, 225, 255, 70), width=2)
+    for cx in (W * 0.46, W * 0.50, W * 0.54):
+        r = 4 if cx == W * 0.50 else 2
+        d.ellipse([cx - r, 56 - r, cx + r, 56 + r], fill=(140, 240, 255, 170))
+
+    panel = panel.resize((640, 320), Image.LANCZOS)
+    path = os.path.join(UI, "vu_panel.png")
+    panel.save(path)
+    print("[ui] VU panel + LED + peak ->", UI)
+
+
 def build_buttons():
     make_button("btn_main.png", 1400, 140, hover=False, main=True)
     make_button("btn_main_hover.png", 1400, 140, hover=True, main=True)
@@ -230,3 +343,4 @@ if __name__ == "__main__":
     build_background()
     build_buttons()
     build_vectorball()
+    build_vu_assets()

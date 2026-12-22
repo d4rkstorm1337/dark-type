@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthèse procédurale des musiques chiptune/cracktro et des effets sonores de VOID LANCE.
+"""Synthèse procédurale des musiques chiptune/cracktro et des effets sonores de DARK-TYPE.
 
 Tout est original et généré par code (numpy/scipy), sans sample externe.
 Sorties : assets/audio/*.wav (SFX) et assets/audio/*.ogg (musiques).

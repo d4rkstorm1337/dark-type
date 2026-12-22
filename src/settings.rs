@@ -164,7 +164,7 @@ impl Settings {
 
     pub fn save(&self) {
         let mut out = String::new();
-        out.push_str("# VOID LANCE - configuration des touches\n");
+        out.push_str("# DARK-TYPE - configuration des touches\n");
         out.push_str(&format!("players={}\n", self.players));
         let names = ["up", "down", "left", "right", "fire"];
         for p in 0..2 {

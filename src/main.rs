@@ -56,7 +56,7 @@ fn main() {
     }
 
     let window = Window {
-        title: "VOID LANCE".to_string(),
+        title: "DARK-TYPE".to_string(),
         resolution: (args.width, args.height).into(),
         present_mode: if args.benchmark.is_some() {
             PresentMode::AutoNoVsync

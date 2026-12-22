@@ -1,4 +1,4 @@
-// Mini-cracktro procédural pour l'écran CREDITS / ABOUT de VOID LANCE.
+// Mini-cracktro procédural pour l'écran CREDITS / ABOUT de DARK-TYPE.
 // Effets début 2000s : starfield radial warp, plasma, copper bars, glitchs,
 // scanlines CRT, vignette et flash rythmique. Rendu en shader UI plein écran.
 import bevy_ui_render::ui_vertex_output::UiVertexOutput;

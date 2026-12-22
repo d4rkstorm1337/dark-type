@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Construit les modèles 3D de VOID LANCE dans Blender et les exporte en GLB.
+"""Construit les modèles 3D de DARK-TYPE dans Blender et les exporte en GLB.
 
 Usage : blender -b --python tools/blender_build_assets.py
-Sorties : assets/models/*.glb et assets/blender/void_lance_assets.blend
+Sorties : assets/models/*.glb et assets/blender/dark_type_assets.blend
 Coordonnées Blender : X = avant du vaisseau, Z = haut, -Y = face caméra.
 (glTF convertit Z-up -> Y-up ; X reste X, -Y Blender devient +Z Bevy.)
 """
@@ -868,5 +868,5 @@ build_boss_tyrant()
 layout_showcase()
 
 # Ajoute un sol/arrière-plan simple dans le .blend pour visualiser
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BLEND_DIR, "void_lance_assets.blend"))
-print("[VL] blend sauvegardé ->", os.path.join(BLEND_DIR, "void_lance_assets.blend"))
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BLEND_DIR, "dark_type_assets.blend"))
+print("[VL] blend sauvegardé ->", os.path.join(BLEND_DIR, "dark_type_assets.blend"))

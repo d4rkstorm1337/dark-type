@@ -1,4 +1,4 @@
-# Portage PS5 de VOID LANCE
+# Portage PS5 de DARK-TYPE
 
 État : **compile** pour la cible PS5 (Bevy + wgpu liés), pas encore exécuté sur console.
 
@@ -13,11 +13,11 @@
 
 ```bash
 bash ps5/build.sh
-# → target/x86_64-sie-ps5-std/release/void_lance (ELF PS5)
+# → target/x86_64-sie-ps5-std/release/dark-type (ELF PS5)
 ```
 
 Le ELF se lance via un loader homebrew (elfldr, port 9021) :
-`prospero-deploy -h <IP_PS5> -p 9021 target/x86_64-sie-ps5-std/release/void_lance`
+`prospero-deploy -h <IP_PS5> -p 9021 target/x86_64-sie-ps5-std/release/dark-type`
 
 ## Architecture du port
 

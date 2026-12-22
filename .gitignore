@@ -1,2 +1,4 @@
 target/
 controls.cfg
+__pycache__/
+*.pyc

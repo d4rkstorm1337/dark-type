@@ -69,6 +69,37 @@ Touches de jeu par défaut (toutes reconfigurables dans l'écran **C**) :
   `assets/fonts/OFL-Rajdhani.txt`).
 - Pied de page dynamique : qualité, ray tracing, état du cheat et rappel des raccourcis.
 
+## Publier sur GitHub (dépôt privé)
+
+Le dépôt local est prêt (branche `main`). Le script `tools/publish_github.py` crée le dépôt
+privé `d4rkstorm1337/dark-type` s'il n'existe pas, configure `origin` et pousse `main` :
+
+```bash
+# interactif : demande un Personal Access Token en saisie cachée (PAS le mot de passe du compte)
+python3 tools/publish_github.py
+
+# autre nom de dépôt / compte
+python3 tools/publish_github.py --repo void-lance --owner d4rkstorm1337
+
+# sans prompt (CI / variable d'environnement)
+GITHUB_TOKEN=ghp_xxx python3 tools/publish_github.py --non-interactive
+
+# si le dépôt existe déjà en public et qu'on veut le passer en privé (token admin requis)
+python3 tools/publish_github.py --make-private
+
+# simulation sans réseau
+python3 tools/publish_github.py --dry-run
+```
+
+Important : GitHub n'accepte plus le mot de passe du compte pour Git ni pour son API.
+Il faut un **Personal Access Token** classique avec la case `repo` cochée
+(https://github.com/settings/tokens/new?scopes=repo) ou un token fine-grained avec
+`Contents` + `Administration` en écriture. Le token n'est jamais affiché, jamais écrit
+sur disque et transmis à git via un AskPass temporaire et `GITHUB_TOKEN`.
+Le script refuse de passer un dépôt public existant en privé sans `--make-private`,
+ne force jamais un push non fast-forward, et propose des messages clairs en cas de
+token invalide ou de droits insuffisants.
+
 ## Mode 2 joueurs et configuration des touches
 
 - **Coopératif local à 2** : activable avec la touche **2** au menu ou dans l'écran de configuration

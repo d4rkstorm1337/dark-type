@@ -109,7 +109,9 @@ années 2000, avec les crédits du projet animés par-dessus des effets GPU et U
   dans `src/cracktro.rs`) :
   - **starfield radial warp** sur 3 couches (étoiles filant vers l'extérieur) + étoiles fixes
     scintillantes ;
-  - **plasma** psychédélique lent en fond ;
+  - **plasma organique animé** (`plasma_field`) : volutes colorées magenta/cyan/violet/or
+    en déformation sinusoïdale et veines lumineuses, en fond et renforcé sur les bords
+    derrière les vectorballs et les VU-mètres ;
   - **grille néon en perspective** façon démo PC ;
   - **copper bars** arc-en-ciel animées en bas de l'écran (et rappel en haut) ;
   - **glitchs horizontaux** aléatoires (tranches raster décalées) + salve de glitch à l'ouverture ;
@@ -122,15 +124,14 @@ années 2000, avec les crédits du projet animés par-dessus des effets GPU et U
   remerciements.
 - **Tagline démo** « 100% HOMEMADE CODE & GFX - MENU TUNE : MAK.XM (CLASS05) » qui pulse en doré.
 - **Vectorballs 3D** (196 boules vectorielles ombrées, sprite sphérique procédural
-  `assets/ui/vectorball.png` teinté par boule avec halo), **six formes et types différents**
-  en rotation 3D projetée en perspective, répartis en trois rangées sur les côtés :
-  - **tore noué (2,3)** de 30 boules (gauche, milieu) et **double hélice ADN** de 28 boules
-    or/magenta (droite, milieu) ;
-  - **cube filaire** néon de 32 boules (8 sommets dorés + 24 points d'arêtes cyan) et
-    **octaèdre filaire** de 30 boules (6 sommets or + 24 points d'arêtes magenta) en haut ;
-  - **gyroscope** de 36 boules (trois anneaux orthogonaux cyan/magenta/or) et **Saturne** de
-    40 boules (noyau sphérique cyan + anneau doré incliné) en bas ;
-  - taille, luminosité et alpha varient selon la profondeur, teintes animées.
+  `assets/ui/vectorball.png` teinté par boule avec halo), réparties en six grappes sur les
+  côtés. Elles **changent de forme toutes les 30 secondes** (morphing fluide de 1,8 s avec
+  interpolation des positions et des teintes) parmi **13 formes différentes** :
+  tore noué (2,3), double hélice ADN, cube filaire, octaèdre filaire, gyroscope à trois
+  anneaux, Saturne (noyau + anneau), sphère/globe de Fibonacci, étoile à 5 branches
+  extrudée, pyramide, galaxie spirale à 3 bras, cœur 3D, ruban de Möbius arc-en-ciel et
+  cristal/bipyramide hexagonale ; rotation 3D projetée en perspective, taille, luminosité
+  et alpha selon la profondeur.
 - **VU-mètres stéréo** : deux panneaux stylés en verre/métal (`assets/ui/vu_panel.png`, halo cyan,
   reflet diagonal, graduations colorées), sans titre ni étiquette de canal. Chaque canal affiche 12
   LED arrondies (`assets/ui/vu_led.png`) teintées vert/jaune/rouge, et une ligne de crête lumineuse

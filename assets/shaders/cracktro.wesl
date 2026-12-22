@@ -84,6 +84,23 @@ fn copper_bars(p: vec2<f32>, t: f32) -> vec3<f32> {
     return acc;
 }
 
+// Champ de plasma organique animé (volutes colorées façon démo).
+fn plasma_field(p: vec2<f32>, t: f32) -> vec3<f32> {
+    let wx = p.x + 0.30 * sin(p.y * 4.7 + t * 0.55);
+    let wy = p.y + 0.30 * cos(p.x * 5.1 - t * 0.48);
+    let v = sin(wx * 6.3 + t * 0.95)
+        + sin(wy * 7.2 - t * 1.12 + 1.4)
+        + 0.85 * sin((wx + wy) * 5.2 + t * 0.78)
+        + 0.80 * sin(sqrt(wx * wx + wy * wy * 1.5) * 10.5 - t * 1.8);
+    let wave = 0.5 + 0.5 * sin(v * 1.6 + t * 0.4);
+    let hue = fract(0.56 + 0.15 * v + t * 0.03);
+    let base = palette(hue);
+    let glow = smoothstep(-1.4, 1.8, v);
+    let filament = pow(0.5 + 0.5 * sin(v * 2.2 + t * 0.9), 8.0);
+    return base * (0.06 + 0.38 * glow) * (0.45 + 0.55 * wave)
+        + vec3<f32>(0.78, 0.86, 1.0) * filament * 0.12;
+}
+
 @fragment
 fn fragment(input: UiVertexOutput) -> @location(0) vec4<f32> {
     let t = material.params.x;
@@ -99,17 +116,10 @@ fn fragment(input: UiVertexOutput) -> @location(0) vec4<f32> {
     let uvg = vec2<f32>(uv.x + gl_amt * sin(t * 71.0 + row * 2.3), uv.y);
     let p = (uvg - vec2<f32>(0.5)) * vec2<f32>(aspect, 1.0);
 
-    // Fond : nuit + plasma sombre
+    // Fond : nuit + plasma organique animé
     var col = vec3<f32>(0.007, 0.004, 0.022);
-    let plasma = sin(p.x * 4.3 + t * 0.85)
-        + sin(p.y * 5.6 - t * 1.15)
-        + sin((p.x + p.y) * 6.4 + t * 0.65)
-        + sin(length(p) * 9.5 - t * 1.7);
-    let pl = 0.5 + 0.125 * plasma;
-    let mixn = 0.5 + 0.5 * sin(p.x * 2.4 - t * 0.45 + p.y * 3.2);
-    var plasma_col = mix(vec3<f32>(0.045, 0.0, 0.16), vec3<f32>(0.32, 0.015, 0.28), smoothstep(0.15, 0.85, pl));
-    plasma_col = mix(plasma_col, vec3<f32>(0.0, 0.22, 0.32), smoothstep(0.35, 0.9, mixn) * 0.55);
-    col = col + plasma_col * (0.42 + 0.12 * sin(t * 0.9)) * (0.65 + 0.35 * smoothstep(0.3, 0.8, pl));
+    let plasma = plasma_field(p, t);
+    col = col + plasma * 0.20;
 
     // Starfield radial 3 couches + étoiles fixes
     col = col + star_layer(p, t, 74.0, 5.5, 1.35, vec3<f32>(0.62, 0.84, 1.0)) * 0.95;
@@ -133,6 +143,10 @@ fn fragment(input: UiVertexOutput) -> @location(0) vec4<f32> {
     let cd = length(p * vec2<f32>(0.62, 1.08));
     let dim = 1.0 - smoothstep(0.10, 0.78, cd);
     col = mix(col, col * 0.34 + vec3<f32>(0.008, 0.003, 0.022), dim * 0.72);
+
+    // Plasma visible sur les bords, derrière les vectorballs et les VU-mètres
+    let plasma_edge = smoothstep(0.22, 0.72, length(p * vec2<f32>(0.68, 1.0)));
+    col = col + plasma * plasma_edge * (0.70 + 0.15 * sin(t * 0.85)) * 0.40;
 
     // Copper bars en bas (et rappel discret en haut)
     col = col + copper_bars(p, t);

@@ -145,8 +145,18 @@ pub struct CracktroSpinLogo {
 }
 
 const VU_SEGS: usize = 12;
-/// Six grappes de vectorballs : tore noué, hélice ADN, cube, octaèdre, anneaux, Saturne.
-const VECTORBALL_COUNTS: [usize; 6] = [30, 28, 32, 30, 36, 40];
+/// Six grappes de vectorballs (positions, tailles) et 13 formes qui défilent toutes les 30 s.
+const NUM_SHAPES: usize = 13;
+const VECTORBALL_COUNTS: [usize; 6] = [32, 30, 36, 30, 28, 40];
+const VB_CLUSTERS: [(f32, f32, f32, f32); 6] = [
+    (0.185, 23.0, 5.2, 0.72), // haut gauche
+    (0.145, 40.0, 7.0, 0.90), // milieu gauche
+    (0.18, 56.9, 5.2, 0.72),  // bas gauche
+    (0.815, 23.0, 5.2, 0.72), // haut droite
+    (0.855, 40.0, 7.0, 0.90), // milieu droite
+    (0.82, 56.9, 5.3, 0.72),  // bas droite
+];
+const VB_INITIAL: [usize; 6] = [2, 0, 4, 3, 1, 5];
 
 fn shadow() -> TextShadow {
     TextShadow {
@@ -573,9 +583,6 @@ fn vu_level(t: f32, ch: f32) -> f32 {
 }
 
 struct VbPose {
-    cx_frac: f32,
-    cy: f32,
-    spread: f32,
     x: f32,
     y: f32,
     z: f32,
@@ -595,12 +602,28 @@ fn rotate_3d(x: f32, y: f32, z: f32, rx: f32, ry: f32) -> (f32, f32, f32) {
     (x1, y1, z2)
 }
 
-fn vectorball_pose(cluster: u8, idx: usize, total: usize, t: f32) -> VbPose {
+fn sample_edges(
+    verts: &[(f32, f32, f32)],
+    edges: &[(usize, usize)],
+    idx: usize,
+    total: usize,
+) -> (f32, f32, f32) {
+    let ec = edges.len().max(1) as f32;
+    let u = (idx as f32 + 0.5) / total.max(1) as f32 * ec;
+    let e = (u.floor() as usize) % edges.len().max(1);
+    let f = u - u.floor();
+    let (a, b) = edges[e];
+    let (x0, y0, z0) = verts[a];
+    let (x1, y1, z1) = verts[b];
+    (x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, z0 + (z1 - z0) * f)
+}
+
+fn shape_point(shape: u8, idx: usize, total: usize, t: f32) -> VbPose {
     let i = idx as f32;
-    let n = total as f32;
-    match cluster {
+    let n = total.max(1) as f32;
+    match shape % NUM_SHAPES as u8 {
         0 => {
-            // Tore noué (2,3) en rotation 3D
+            // 0) Tore noué (2,3)
             let a = i / n * std::f32::consts::TAU;
             let r = 2.02 + 0.85 * (3.0 * a + t * 0.7).cos();
             let x = r * (2.0 * a + t * 0.55).cos();
@@ -608,23 +631,21 @@ fn vectorball_pose(cluster: u8, idx: usize, total: usize, t: f32) -> VbPose {
             let z = 0.98 * (3.0 * a + t * 0.7).sin();
             let (x2, y2, z2) = rotate_3d(x, y, z, 0.45 * (t * 0.37).sin(), t * 0.62 + 0.35);
             VbPose {
-                cx_frac: 0.145,
-                cy: 40.0,
-                spread: 7.6,
                 x: x2 / 2.95,
                 y: y2 / 2.95,
                 z: z2 / 1.25,
                 hue: 172.0 + 76.0 * (t * 0.55 + i * 0.11).sin() + i * 7.0,
                 sat: 0.82,
                 light: 0.55,
-                size: 0.95,
+                size: 1.0,
             }
         }
         1 => {
-            // Double hélice ADN or / magenta
+            // 1) Double hélice ADN or / magenta
             let strand = (idx % 2) as f32;
             let k = (idx / 2) as f32;
-            let u = (k / ((n * 0.5 - 1.0).max(1.0))) * 2.0 - 1.0;
+            let per = (n * 0.5 - 1.0).max(1.0);
+            let u = (k / per) * 2.0 - 1.0;
             let a = u * 7.4 + t * 1.55 + strand * std::f32::consts::PI;
             let x = a.cos();
             let z = a.sin();
@@ -638,10 +659,7 @@ fn vectorball_pose(cluster: u8, idx: usize, total: usize, t: f32) -> VbPose {
                 305.0 + 36.0 * (t * 0.7 + k * 0.28).sin()
             };
             VbPose {
-                cx_frac: 0.855,
-                cy: 40.0,
-                spread: 7.6,
-                x: x2 / 1.35,
+                x: x2 / 1.55,
                 y: y2 / 2.85,
                 z: z / 1.2,
                 hue,
@@ -651,61 +669,62 @@ fn vectorball_pose(cluster: u8, idx: usize, total: usize, t: f32) -> VbPose {
             }
         }
         2 => {
-            // Cube filaire néon : 8 sommets dorés + 24 points d'arêtes cyan
-            let h = 0.62f32;
-            let (bx, by, bz) = if idx < 8 {
-                (
-                    if idx & 1 != 0 { h } else { -h },
-                    if idx & 2 != 0 { h } else { -h },
-                    if idx & 4 != 0 { h } else { -h },
-                )
-            } else {
-                let rem = idx - 8;
-                let e = rem / 2;
-                let u = if rem % 2 == 0 { 1.0 / 3.0 } else { 2.0 / 3.0 };
-                let axis = e / 4;
-                let c = e % 4;
-                let s1 = if c & 1 == 0 { -h } else { h };
-                let s2 = if c & 2 == 0 { -h } else { h };
-                let p = -h + 2.0 * h * u;
-                match axis {
-                    0 => (p, s1, s2),
-                    1 => (s1, p, s2),
-                    _ => (s1, s2, p),
-                }
-            };
+            // 2) Cube filaire néon
+            let h = 0.64f32;
+            let verts = [
+                (-h, -h, -h),
+                (h, -h, -h),
+                (-h, h, -h),
+                (h, h, -h),
+                (-h, -h, h),
+                (h, -h, h),
+                (-h, h, h),
+                (h, h, h),
+            ];
+            let edges = [
+                (0, 1),
+                (2, 3),
+                (0, 2),
+                (1, 3),
+                (4, 5),
+                (6, 7),
+                (4, 6),
+                (5, 7),
+                (0, 4),
+                (1, 5),
+                (2, 6),
+                (3, 7),
+            ];
+            let (bx, by, bz) = sample_edges(&verts, &edges, idx, total);
             let (x, y, z) = rotate_3d(bx, by, bz, t * 0.47 + 0.35, t * 0.78 + 0.4);
-            let hue = if idx < 8 {
-                44.0 + 12.0 * (t * 1.3).sin()
+            let hue = if idx % 4 == 0 {
+                46.0 + 10.0 * (t * 1.3).sin()
             } else {
-                188.0 + 34.0 * (t * 0.8 + i * 0.16).sin()
+                190.0 + 34.0 * (t * 0.8 + i * 0.23).sin()
             };
             VbPose {
-                cx_frac: 0.185,
-                cy: 23.0,
-                spread: 5.3,
                 x,
                 y,
                 z,
                 hue,
                 sat: 0.86,
                 light: 0.58,
-                size: 0.62,
+                size: 0.9,
             }
         }
         3 => {
-            // Octaèdre filaire : 6 sommets or + 24 points d'arêtes magenta
-            let r = 0.85f32;
-            let vert = |v: usize| match v {
-                0 => (r, 0.0, 0.0),
-                1 => (-r, 0.0, 0.0),
-                2 => (0.0, r, 0.0),
-                3 => (0.0, -r, 0.0),
-                4 => (0.0, 0.0, r),
-                _ => (0.0, 0.0, -r),
-            };
+            // 3) Octaèdre filaire or / magenta
+            let r = 1.0f32;
+            let verts = [
+                (r, 0.0, 0.0),
+                (-r, 0.0, 0.0),
+                (0.0, r, 0.0),
+                (0.0, -r, 0.0),
+                (0.0, 0.0, r),
+                (0.0, 0.0, -r),
+            ];
             let edges = [
-                (0usize, 2usize),
+                (0, 2),
                 (0, 3),
                 (0, 4),
                 (0, 5),
@@ -718,94 +737,275 @@ fn vectorball_pose(cluster: u8, idx: usize, total: usize, t: f32) -> VbPose {
                 (3, 4),
                 (3, 5),
             ];
-            let (bx, by, bz) = if idx < 6 {
-                vert(idx)
-            } else {
-                let rem = idx - 6;
-                let (a, b) = edges[rem / 2];
-                let u = if rem % 2 == 0 { 1.0 / 3.0 } else { 2.0 / 3.0 };
-                let (x0, y0, z0) = vert(a);
-                let (x1, y1, z1) = vert(b);
-                (x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z0 + (z1 - z0) * u)
-            };
+            let (bx, by, bz) = sample_edges(&verts, &edges, idx, total);
             let (x, y, z) = rotate_3d(bx, by, bz, t * 0.52 + 0.2, t * 0.83);
-            let hue = if idx < 6 {
-                44.0 + 12.0 * (t * 1.2).sin()
+            let hue = if idx % 5 == 0 {
+                46.0 + 12.0 * (t * 1.2).sin()
             } else {
-                322.0 + 28.0 * (t * 0.9 + i * 0.18).sin()
+                326.0 + 26.0 * (t * 0.9 + i * 0.21).sin()
             };
             VbPose {
-                cx_frac: 0.815,
-                cy: 23.0,
-                spread: 5.3,
                 x,
                 y,
                 z,
                 hue,
                 sat: 0.86,
                 light: 0.58,
-                size: 0.64,
+                size: 0.9,
             }
         }
         4 => {
-            // Gyroscope : trois anneaux orthogonaux (12 boules chacun)
-            let ring = idx / 12;
-            let j = (idx % 12) as f32;
-            let a = j / 12.0 * std::f32::consts::TAU;
+            // 4) Gyroscope : trois anneaux orthogonaux
+            let ring = idx % 3;
+            let rank = (idx / 3) as f32;
+            let count = (n / 3.0).max(1.0);
+            let a = rank / count * std::f32::consts::TAU;
             let (bx, by, bz) = match ring {
                 0 => (a.cos(), a.sin(), 0.0),
                 1 => (a.cos(), 0.0, a.sin()),
                 _ => (0.0, a.cos(), a.sin()),
             };
             let (x, y, z) = rotate_3d(bx, by, bz, t * 0.43 + 0.15, t * 0.66);
-            let base = [188.0, 304.0, 50.0][ring % 3];
-            let hue = base + 16.0 * (t * 1.1 + j * 0.35).sin();
+            let base = [188.0, 304.0, 50.0][ring];
             VbPose {
-                cx_frac: 0.18,
-                cy: 56.9,
-                spread: 5.1,
+                x,
+                y,
+                z,
+                hue: base + 16.0 * (t * 1.1 + rank * 0.5).sin(),
+                sat: 0.86,
+                light: 0.58,
+                size: 0.95,
+            }
+        }
+        5 => {
+            // 5) Saturne : noyau sphérique cyan + anneau doré incliné
+            let core_n = ((n * 0.4).round() as usize).clamp(2, total.saturating_sub(2));
+            let core = idx < core_n;
+            let (bx, by, bz, size, hue) = if core {
+                let k = i;
+                let y = 1.0 - 2.0 * (k + 0.5) / core_n as f32;
+                let rad = (1.0 - y * y).max(0.0).sqrt();
+                let th = k * 2.399963 + t * 0.5;
+                let rc = 0.40;
+                (
+                    rad * th.cos() * rc,
+                    y * rc,
+                    rad * th.sin() * rc,
+                    1.15,
+                    200.0 + 28.0 * (t * 1.2 + i * 0.2).sin(),
+                )
+            } else {
+                let ring_n = (total - core_n).max(1) as f32;
+                let j = (idx - core_n) as f32;
+                let a = j / ring_n * std::f32::consts::TAU + t * 0.55;
+                let rr = 0.92 + 0.06 * (2.0 * a).sin();
+                (
+                    rr * a.cos(),
+                    0.0,
+                    rr * a.sin(),
+                    0.84,
+                    40.0 + 22.0 * (t * 0.9 + i * 0.25).sin(),
+                )
+            };
+            let (x, y, z) = rotate_3d(bx, by, bz, 0.48 + t * 0.33, t * 0.58);
+            VbPose {
                 x,
                 y,
                 z,
                 hue,
                 sat: 0.86,
                 light: 0.58,
-                size: 0.72,
+                size,
+            }
+        }
+        6 => {
+            // 6) Sphère / globe en spirale de Fibonacci
+            let y0 = 1.0 - 2.0 * (i + 0.5) / n;
+            let rad = (1.0 - y0 * y0).max(0.0).sqrt();
+            let th = i * 2.399963 + t * 0.45;
+            let (bx, by, bz) = (rad * th.cos(), y0, rad * th.sin());
+            let (x, y, z) = rotate_3d(bx, by, bz, t * 0.21 + 0.3, t * 0.55);
+            let band = 0.5 + 0.5 * y0;
+            VbPose {
+                x,
+                y,
+                z,
+                hue: 168.0 + 62.0 * band + 16.0 * (t * 0.9 + i * 0.3).sin(),
+                sat: 0.82,
+                light: 0.58,
+                size: 0.95,
+            }
+        }
+        7 => {
+            // 7) Étoile à 5 branches extrudée en 3D
+            let mut verts = [(0.0f32, 0.0f32, 0.0f32); 20];
+            for k in 0..10usize {
+                let a = std::f32::consts::FRAC_PI_2 + k as f32 * std::f32::consts::PI / 5.0;
+                let rad = if k % 2 == 0 { 1.05 } else { 0.44 };
+                let px = rad * a.cos();
+                let py = -rad * a.sin();
+                verts[k] = (px, py, 0.22);
+                verts[10 + k] = (px, py, -0.22);
+            }
+            let mut edges = [(0usize, 0usize); 30];
+            for k in 0..10usize {
+                edges[k] = (k, (k + 1) % 10);
+                edges[10 + k] = (10 + k, 10 + (k + 1) % 10);
+                edges[20 + k] = (k, 10 + k);
+            }
+            let (bx, by, bz) = sample_edges(&verts, &edges, idx, total);
+            let (x, y, z) = rotate_3d(bx, by, bz, t * 0.45 + 0.25, t * 0.7);
+            let hue = if idx % 3 == 0 {
+                334.0 + 14.0 * (t * 1.1).sin()
+            } else {
+                45.0 + 18.0 * (t * 1.3 + i * 0.2).sin()
+            };
+            VbPose {
+                x,
+                y,
+                z,
+                hue,
+                sat: 0.88,
+                light: 0.62,
+                size: 0.95,
+            }
+        }
+        8 => {
+            // 8) Pyramide à base carrée
+            let h = 0.78f32;
+            let verts = [
+                (0.0, -0.95, 0.0),
+                (-h, 0.72, -h),
+                (h, 0.72, -h),
+                (h, 0.72, h),
+                (-h, 0.72, h),
+            ];
+            let edges = [
+                (0, 1),
+                (0, 2),
+                (0, 3),
+                (0, 4),
+                (1, 2),
+                (2, 3),
+                (3, 4),
+                (4, 1),
+            ];
+            let (bx, by, bz) = sample_edges(&verts, &edges, idx, total);
+            let (x, y, z) = rotate_3d(bx, by, bz, t * 0.38 + 0.15, t * 0.65);
+            let hue = if idx % 4 == 0 {
+                48.0 + 12.0 * (t * 1.2).sin()
+            } else {
+                182.0 + 36.0 * (t * 0.8 + i * 0.24).sin()
+            };
+            VbPose {
+                x,
+                y,
+                z,
+                hue,
+                sat: 0.86,
+                light: 0.58,
+                size: 0.95,
+            }
+        }
+        9 => {
+            // 9) Galaxie spirale à 3 bras
+            let arm = idx % 3;
+            let rank = (idx / 3) as f32;
+            let per = (n / 3.0).max(1.0);
+            let u = (rank + 0.5) / per;
+            let rad = 0.12 + 0.95 * u;
+            let a = arm as f32 * std::f32::consts::TAU / 3.0 + u * 4.6 + t * 0.55;
+            let (bx, by, bz) = (
+                rad * a.cos(),
+                0.18 * (a * 2.0 + t * 0.8).sin() * u,
+                rad * a.sin(),
+            );
+            let (x, y, z) = rotate_3d(bx, by, bz, 0.95 + 0.18 * (t * 0.3).sin(), t * 0.55);
+            VbPose {
+                x,
+                y,
+                z,
+                hue: (42.0 + 270.0 * u + 12.0 * (t + i * 0.2).sin()).rem_euclid(360.0),
+                sat: 0.86,
+                light: 0.62 - 0.10 * u,
+                size: 1.15 - 0.35 * u,
+            }
+        }
+        10 => {
+            // 10) Cœur 3D
+            let a = i / n * std::f32::consts::TAU + t * 0.35;
+            let bx = 16.0 * a.sin().powi(3) / 17.0;
+            let by =
+                -(13.0 * a.cos() - 5.0 * (2.0 * a).cos() - 2.0 * (3.0 * a).cos() - (4.0 * a).cos())
+                    / 17.0
+                    - 0.35;
+            let bz = 0.26 * (2.0 * a + t * 0.7).sin();
+            let (x, y, z) = rotate_3d(bx, by, bz, t * 0.34 + 0.12, t * 0.52);
+            let hue = if idx % 7 == 0 {
+                45.0
+            } else {
+                340.0 + 18.0 * (t * 1.2 + i * 0.2).sin()
+            };
+            VbPose {
+                x,
+                y,
+                z,
+                hue,
+                sat: 0.88,
+                light: 0.62,
+                size: 1.05,
+            }
+        }
+        11 => {
+            // 11) Ruban de Möbius arc-en-ciel
+            let row = idx % 2;
+            let rank = (idx / 2) as f32;
+            let per = (n * 0.5).max(1.0);
+            let u = (rank + 0.5) / per * std::f32::consts::TAU + t * 0.4;
+            let v = if row == 0 { -0.36 } else { 0.36 };
+            let r = 1.0 + v * (u * 0.5).cos();
+            let (bx, by, bz) = (r * u.cos() / 1.28, r * u.sin() / 1.28, v * (u * 0.5).sin());
+            let (x, y, z) = rotate_3d(bx, by, bz, 0.72 + 0.22 * (t * 0.4).sin(), t * 0.5);
+            VbPose {
+                x,
+                y,
+                z,
+                hue: (u * 70.0 + t * 30.0 + row as f32 * 20.0).rem_euclid(360.0),
+                sat: 0.86,
+                light: 0.6,
+                size: 0.95,
             }
         }
         _ => {
-            // Saturne : noyau sphérique cyan + anneau doré incliné
-            let core = idx < 16;
-            let (bx, by, bz) = if core {
-                let k = i;
-                let y = 1.0 - 2.0 * (k + 0.5) / 16.0;
-                let rad = (1.0 - y * y).max(0.0).sqrt();
-                let th = k * 2.399963 + t * 0.5;
-                let rc = 0.34;
-                (rad * th.cos() * rc, y * rc, rad * th.sin() * rc)
+            // 12) Cristal / bipyramide hexagonale
+            let mut verts = [(0.0f32, 0.0f32, 0.0f32); 8];
+            verts[0] = (0.0, -1.12, 0.0);
+            verts[1] = (0.0, 1.12, 0.0);
+            for k in 0..6usize {
+                let a = k as f32 * std::f32::consts::TAU / 6.0 + t * 0.25;
+                verts[2 + k] = (0.72 * a.cos(), 0.0, 0.72 * a.sin());
+            }
+            let mut edges = [(0usize, 0usize); 18];
+            for k in 0..6usize {
+                edges[k] = (0, 2 + k);
+                edges[6 + k] = (1, 2 + k);
+                edges[12 + k] = (2 + k, 2 + (k + 1) % 6);
+            }
+            let (bx, by, bz) = sample_edges(&verts, &edges, idx, total);
+            let (x, y, z) = rotate_3d(bx, by, bz, t * 0.42 + 0.18, t * 0.72);
+            let hue = if idx % 6 == 0 {
+                190.0
             } else {
-                let j = (idx - 16) as f32;
-                let a = j / 24.0 * std::f32::consts::TAU + t * 0.55;
-                let rr = 0.92 + 0.06 * (2.0 * a).sin();
-                (rr * a.cos(), 0.0, rr * a.sin())
-            };
-            let (x, y, z) = rotate_3d(bx, by, bz, 0.48 + t * 0.33, t * 0.58);
-            let hue = if core {
-                200.0 + 28.0 * (t * 1.2 + i * 0.2).sin()
-            } else {
-                40.0 + 22.0 * (t * 0.9 + i * 0.25).sin()
+                204.0 + 36.0 * (t + i * 0.25).sin()
             };
             VbPose {
-                cx_frac: 0.82,
-                cy: 56.9,
-                spread: 5.4,
                 x,
                 y,
                 z,
                 hue,
-                sat: 0.86,
-                light: 0.58,
-                size: if core { 0.78 } else { 0.58 },
+                sat: 0.74,
+                light: 0.66,
+                size: 0.92,
             }
         }
     }
@@ -911,20 +1111,40 @@ pub fn animate_cracktro(
         return;
     }
 
-    // Vectorballs 3D : six formes et types différents sur les deux côtés
+    // Vectorballs 3D : 13 formes qui morphient toutes les 30 s (transition 1,8 s)
     if let Ok(window) = window_q.single() {
         let aspect = window.width() / window.height().max(1.0);
+        let cycle_f = clock.open_age.max(0.0) / 30.0;
+        let cycle = cycle_f.floor() as usize;
+        let cycle_frac = cycle_f - cycle_f.floor();
+        let morph = (cycle_frac / (1.8 / 30.0)).clamp(0.0, 1.0);
+        let mix = morph * morph * (3.0 - 2.0 * morph);
         for (ball, mut tf, mut img) in &mut balls_q {
-            let p = vectorball_pose(ball.cluster, ball.index, ball.total, t);
+            let ci = (ball.cluster as usize).min(VB_CLUSTERS.len() - 1);
+            let (cx_frac, cy, spread, base_size) = VB_CLUSTERS[ci];
+            let now_shape = (VB_INITIAL[ci] + cycle) % NUM_SHAPES;
+            let mut p = shape_point(now_shape as u8, ball.index, ball.total, t);
+            if cycle > 0 && mix < 0.9999 {
+                let prev_shape = (VB_INITIAL[ci] + cycle - 1) % NUM_SHAPES;
+                let q = shape_point(prev_shape as u8, ball.index, ball.total, t);
+                p.x = q.x + (p.x - q.x) * mix;
+                p.y = q.y + (p.y - q.y) * mix;
+                p.z = q.z + (p.z - q.z) * mix;
+                let dh = ((p.hue - q.hue + 540.0) % 360.0) - 180.0;
+                p.hue = q.hue + dh * mix;
+                p.sat = q.sat + (p.sat - q.sat) * mix;
+                p.light = q.light + (p.light - q.light) * mix;
+                p.size = q.size + (p.size - q.size) * mix;
+            }
             let persp = (1.0 + p.z * 0.28).clamp(0.68, 1.36);
-            let center_x_vh = p.cx_frac * aspect * 100.0;
-            let tx = center_x_vh + p.x * p.spread * persp;
-            let ty = p.cy + p.y * p.spread * persp;
+            let center_x_vh = cx_frac * aspect * 100.0;
+            let tx = center_x_vh + p.x * spread * persp;
+            let ty = cy + p.y * spread * persp;
             tf.translation = Val2::new(vh(tx - 1.32), vh(ty - 1.32));
-            tf.scale = Vec2::splat(persp * p.size);
+            tf.scale = Vec2::splat(persp * base_size * p.size);
             let depth01 = ((p.z + 1.0) * 0.5).clamp(0.0, 1.0);
             let alpha = 0.40 + 0.60 * depth01 * depth01;
-            let final_hue = (p.hue + t * 38.0).rem_euclid(360.0);
+            let final_hue = (p.hue + t * 26.0).rem_euclid(360.0);
             let l = (p.light - 0.10 + 0.20 * depth01).clamp(0.3, 0.8);
             img.color = Color::hsl(final_hue, p.sat, l).with_alpha(alpha);
         }

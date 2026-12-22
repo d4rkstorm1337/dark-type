@@ -1,5 +1,7 @@
 use std::f32::consts::{PI, TAU};
 
+#[cfg(not(target_os = "freebsd"))]
+use bevy::solari::prelude::RaytracingMesh3d;
 use bevy::{
     asset::RenderAssetUsages,
     ecs::hierarchy::ChildSpawnerCommands,
@@ -8,8 +10,6 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
     world_serialization::WorldAsset,
 };
-#[cfg(not(target_os = "freebsd"))]
-use bevy::solari::prelude::RaytracingMesh3d;
 
 use crate::core::WeaponKind;
 

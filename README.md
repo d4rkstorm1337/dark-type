@@ -61,7 +61,7 @@ Touches de jeu par défaut (toutes reconfigurables dans l'écran **C**) :
   - **PRESS START TO PLAY** (bouton principal) : lance la mission.
   - **MODE : 1 JOUEUR / 2 JOUEURS** : bascule le mode coopératif (aussi touche `2`).
   - **OPTIONS** : ouvre la configuration des touches/joueurs (aussi touche `C`).
-  - **CREDITS** : ouvre l'écran de crédits avec un bouton **RETOUR** dans le même style.
+  - **CREDITS** : ouvre les crédits / about dans une **mini-cracktro** animée (voir section suivante).
   - **QUITTER** : quitte le jeu.
 - Navigation **souris** (survol + clic via picking UI Bevy) et **clavier** (flèches pour la
   sélection, Entrée/Espace pour valider) ; le bouton sélectionné/survolé utilise la variante
@@ -99,6 +99,36 @@ sur disque et transmis à git via un AskPass temporaire et `GITHUB_TOKEN`.
 Le script refuse de passer un dépôt public existant en privé sans `--make-private`,
 ne force jamais un push non fast-forward, et propose des messages clairs en cas de
 token invalide ou de droits insuffisants.
+
+## Mini-cracktro des crédits (CREDITS / ABOUT)
+
+Le bouton **CREDITS** (ou l'écran « about ») lance une mini-cracktro de style début des
+années 2000, avec les crédits du projet animés par-dessus des effets GPU et UI :
+
+- **Shader UI plein écran** (`assets/shaders/cracktro.wesl`, matériau `CracktroMaterial`
+  dans `src/cracktro.rs`) :
+  - **starfield radial warp** sur 3 couches (étoiles filant vers l'extérieur) + étoiles fixes
+    scintillantes ;
+  - **plasma** psychédélique lent en fond ;
+  - **grille néon en perspective** façon démo PC ;
+  - **copper bars** arc-en-ciel animées en bas de l'écran (et rappel en haut) ;
+  - **glitchs horizontaux** aléatoires (tranches raster décalées) + salve de glitch à l'ouverture ;
+  - **CRT** : scanlines, barre de balayage qui remonte, flicker, grain, vignette, aberration
+    chromatique sur les bords, flash rythmique léger.
+- **Logo pixel « DARK-TYPE »** (police Press Start 2P) dont chaque lettre ondule, tourne
+  légèrement et cycle arc-en-ciel, suivi de « P R E S E N T S » pulsé.
+- **Crédits** en lignes ondulantes (translation sinusoïdale + teintes cyan/cuivre animées) :
+  illustration, modèles Blender, textures, musiques/SFX, moteur Bevy, ray tracing, polices,
+  remerciements.
+- **Tagline démo** « 100% ORIGINAL - NO ASSETS WERE STOLEN… » qui pulse en doré.
+- **Sine scroller** en bas : long texte pixel défilant en boucle (code, GFX, musique, ray tracing,
+  greetings aux sceners), dans un bandeau bordé cyan clippé.
+- Bouton **RETOUR** dans le même style hexagonal que le menu + invite clignotante
+  `ECHAP / ENTREE / CLIC SUR RETOUR : QUITTER LA DEMO`.
+- Police pixel **Press Start 2P** (SIL OFL, `assets/fonts/PressStart2P-Regular.ttf` et licence
+  `OFL-PressStart2P.txt`), en plus de Rajdhani Bold pour le corps des crédits.
+- L'animation tourne uniquement quand l'overlay CREDITS est ouvert (le shader reçoit le temps
+  global et l'âge d'ouverture via un uniforme `params`).
 
 ## Mode 2 joueurs et configuration des touches
 
@@ -291,10 +321,11 @@ src/
   pickups.rs   cristaux d'arme, cellules d'énergie (+5 coque), bonus de vie (+1 vie)
   fx.rs        particules, ondes de choc, explosions différées
   hud.rs       HUD multi-joueurs (jauge de coque, vies, arme), barre de boss, overlays
-  menu.rs      écran DARK-TYPE : fond, étoiles animées, boutons hexagonaux interactifs, crédits
+  menu.rs      écran DARK-TYPE : fond, étoiles animées, boutons hexagonaux interactifs
+  cracktro.rs  mini-cracktro des crédits : matériau UI, logo pixel, lignes ondulantes, sine scroller, animations
   tooling.rs   transitions d'état, entrées globales (F8 cheat...), benchmark, capture
 tools/         blender_build_assets.py, gen_textures.py, gen_audio.py, prep_menu_art.py
-assets/        models/*.glb, textures/*.png, audio/*.ogg|wav, ui/*.png, fonts/*.ttf, blender/*.blend
+assets/        models/*.glb, textures/*.png, audio/*.ogg|wav, ui/*.png, fonts/*.ttf, shaders/cracktro.wesl, blender/*.blend
 controls.cfg   configuration joueurs/touches (créée au lancement, non versionnée)
 ```
 

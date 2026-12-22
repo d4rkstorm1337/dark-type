@@ -115,6 +115,7 @@ fn text_shadow() -> TextShadow {
 pub fn spawn_menu_ui(
     mut commands: Commands,
     art: Res<MenuArt>,
+    crack: Res<crate::cracktro::CracktroAssets>,
     settings: Res<Settings>,
     mut ui_state: ResMut<MenuUiState>,
     mut clicks: ResMut<MenuClicks>,
@@ -307,7 +308,7 @@ pub fn spawn_menu_ui(
                 ));
             });
 
-            // Fenêtre CREDITS (masquée par défaut)
+            // Écran CREDITS / ABOUT : mini-cracktro (shader procédural + UI rétro)
             root.spawn((
                 Node {
                     position_type: PositionType::Absolute,
@@ -315,77 +316,15 @@ pub fn spawn_menu_ui(
                     top: px(0),
                     width: percent(100),
                     height: percent(100),
-                    flex_direction: FlexDirection::Column,
-                    justify_content: JustifyContent::Center,
-                    align_items: AlignItems::Center,
-                    row_gap: vh(1.6),
+                    overflow: Overflow::clip(),
                     display: Display::None,
                     ..default()
                 },
-                BackgroundColor(Color::srgba(0.005, 0.012, 0.03, 0.93)),
+                BackgroundColor(Color::srgb(0.004, 0.005, 0.016)),
                 CreditsOverlay,
             ))
             .with_children(|c| {
-                c.spawn((
-                    Text::new("CREDITS"),
-                    TextFont {
-                        font: art.font.clone().into(),
-                        font_size: FontSize::Vh(6.2),
-                        ..default()
-                    },
-                    TextColor(Color::srgb(0.66, 0.94, 1.0)),
-                    text_shadow(),
-                ));
-                c.spawn((
-                    Text::new(
-                        "DARK-TYPE - VOID LANCE\n\n\
-                         Illustration d'accueil : graphique DARK-TYPE fourni par le joueur\n\
-                         Vaisseaux, ennemis et boss : modelises dans Blender 5.2 (tools/blender_build_assets.py)\n\
-                         Textures de coque : generation procedurale PIL/numpy (tools/gen_textures.py)\n\
-                         Musiques chiptune & effets sonores : composition originale (tools/gen_audio.py)\n\
-                         Moteur : Rust + Bevy 0.20 - rendu wgpu / Vulkan (ray tracing Solari optionnel)\n\
-                         Police : Rajdhani Bold (SIL Open Font License)\n\n\
-                         Merci d'avoir joue !",
-                    ),
-                    TextFont {
-                        font: art.font.clone().into(),
-                        font_size: FontSize::Vh(2.15),
-                        ..default()
-                    },
-                    TextColor(Color::srgb(0.86, 0.94, 1.0)),
-                    TextLayout::justify(Justify::Center),
-                ));
-                c.spawn((
-                    Node {
-                        width: percent(19.6),
-                        height: vh(5.8),
-                        justify_content: JustifyContent::Center,
-                        align_items: AlignItems::Center,
-                        margin: UiRect::top(vh(1.0)),
-                        ..default()
-                    },
-                    ImageNode::new(art.small.clone()),
-                    Button,
-                    Hovered::default(),
-                    MenuButton {
-                        action: MenuAction::Credits,
-                    },
-                    observe(|_ev: On<Activate>, mut clicks: ResMut<MenuClicks>| {
-                        clicks.0 = Some(MenuAction::Credits);
-                    }),
-                ))
-                .with_children(|b| {
-                    b.spawn((
-                        Text::new("RETOUR"),
-                        TextFont {
-                            font: art.font.clone().into(),
-                            font_size: FontSize::Vh(2.6),
-                            ..default()
-                        },
-                        TextColor(Color::srgb(0.9, 0.985, 1.0)),
-                        text_shadow(),
-                    ));
-                });
+                crate::cracktro::spawn_cracktro(c, &crack, &art.small);
             });
         });
     let _ = settings;

@@ -7,6 +7,7 @@ mod audio;
 mod combat;
 mod controls;
 mod core;
+mod cracktro;
 mod enemies;
 mod fx;
 mod hud;
@@ -20,14 +21,14 @@ mod waves;
 mod weapons;
 mod world;
 
+#[cfg(not(target_os = "freebsd"))]
+use bevy::solari::prelude::SolariPlugins;
 use bevy::{
     asset::AssetPlugin,
     prelude::*,
     render::{RenderPlugin, render_resource::WgpuFeatures, settings::WgpuSettings},
     window::PresentMode,
 };
-#[cfg(not(target_os = "freebsd"))]
-use bevy::solari::prelude::SolariPlugins;
 #[cfg(target_os = "freebsd")]
 use ps5_std_rt as _;
 
@@ -98,6 +99,7 @@ fn main() {
     if args.rt {
         app.add_plugins(SolariPlugins);
     }
+    app.add_plugins(UiMaterialPlugin::<cracktro::CracktroMaterial>::default());
 
     let seed = args.seed;
     app.insert_resource(args)
@@ -119,12 +121,14 @@ fn main() {
         .init_resource::<controls::ControlsEdit>()
         .init_resource::<menu::MenuUiState>()
         .init_resource::<menu::MenuClicks>()
+        .init_resource::<cracktro::CracktroClock>()
         .add_systems(
             PreStartup,
             (
                 assets::setup_assets,
                 audio::setup_audio,
                 menu::setup_menu_art,
+                cracktro::setup_cracktro_assets,
             ),
         )
         // Transitions d'état
@@ -203,6 +207,7 @@ fn main() {
                 menu::update_menu_buttons,
                 menu::update_menu_texts,
                 menu::animate_menu_stars,
+                cracktro::animate_cracktro,
             )
                 .run_if(in_state(GameState::Menu)),
         )

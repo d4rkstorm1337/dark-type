@@ -87,9 +87,8 @@ pub struct CracktroCreditLine {
 }
 
 #[derive(Component)]
-pub struct CracktroTicker {
-    pub span_vw: f32,
-    pub speed: f32,
+pub struct CracktroTickerChar {
+    pub index: usize,
 }
 
 #[derive(Component)]
@@ -296,7 +295,7 @@ pub fn spawn_cracktro(
         ));
     });
 
-    // 6) Sine scroller en bas (bandeau défilant, texte pixel)
+    // 6) Sine scroller en bas : un noeud texte par caractère, ondulation sinusoïdale
     c.spawn((
         Node {
             position_type: PositionType::Absolute,
@@ -310,29 +309,33 @@ pub fn spawn_cracktro(
         },
         BackgroundColor(Color::srgba(0.008, 0.005, 0.03, 0.78)),
         BorderColor::all(Color::srgba(0.25, 0.85, 1.0, 0.85)),
-        children![(
-            Text::new(TICKER_TEXT),
-            TextFont {
-                font: assets.font_pixel.clone().into(),
-                font_size: FontSize::Vh(2.15),
-                ..default()
-            },
-            TextColor(Color::srgb(0.72, 0.97, 1.0)),
-            shadow(),
-            TextLayout::no_wrap(),
-            Node {
-                position_type: PositionType::Absolute,
-                left: px(0),
-                top: vh(1.7),
-                ..default()
-            },
-            UiTransform::default(),
-            CracktroTicker {
-                span_vw: TICKER_TEXT.len() as f32 * 1.27 + 28.0,
-                speed: 32.0,
-            },
-        )],
-    ));
+    ))
+    .with_children(|view| {
+        for (i, ch) in TICKER_TEXT.chars().enumerate() {
+            if ch == ' ' {
+                continue;
+            }
+            view.spawn((
+                Text::new(ch.to_string()),
+                TextFont {
+                    font: assets.font_pixel.clone().into(),
+                    font_size: FontSize::Vh(2.15),
+                    ..default()
+                },
+                TextColor(Color::srgb(0.72, 0.97, 1.0)),
+                shadow(),
+                TextLayout::no_wrap(),
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: px(0),
+                    top: px(0),
+                    ..default()
+                },
+                UiTransform::default(),
+                CracktroTickerChar { index: i },
+            ));
+        }
+    });
 
     // 7) Bouton RETOUR (même style hexagonal que les boutons du menu)
     c.spawn((
@@ -483,17 +486,31 @@ pub fn animate_cracktro(
     mut clock: ResMut<CracktroClock>,
     mut materials: ResMut<Assets<CracktroMaterial>>,
     window_q: Query<&Window>,
-    mut logo_q: Query<(&CracktroLogoLetter, &mut UiTransform, &mut TextColor), Without<VectorBall>>,
+    mut logo_q: Query<
+        (&CracktroLogoLetter, &mut UiTransform, &mut TextColor),
+        (
+            Without<VectorBall>,
+            Without<CracktroTickerChar>,
+            Without<CracktroCreditLine>,
+        ),
+    >,
     mut lines_q: Query<
         (&CracktroCreditLine, &mut UiTransform, &mut TextColor),
-        (Without<CracktroLogoLetter>, Without<VectorBall>),
+        (
+            Without<CracktroLogoLetter>,
+            Without<VectorBall>,
+            Without<CracktroTickerChar>,
+        ),
     >,
     mut ticker_q: Query<
-        (&CracktroTicker, &mut UiTransform),
+        (&CracktroTickerChar, &mut UiTransform, &mut TextColor),
         (
             Without<CracktroLogoLetter>,
             Without<CracktroCreditLine>,
             Without<VectorBall>,
+            Without<CracktroPresents>,
+            Without<CracktroTagline>,
+            Without<CracktroHint>,
         ),
     >,
     mut balls_q: Query<
@@ -501,7 +518,7 @@ pub fn animate_cracktro(
         (
             Without<CracktroLogoLetter>,
             Without<CracktroCreditLine>,
-            Without<CracktroTicker>,
+            Without<CracktroTickerChar>,
         ),
     >,
     mut vu_q: Query<(&VuSegment, &mut BackgroundColor)>,
@@ -511,6 +528,7 @@ pub fn animate_cracktro(
             With<CracktroPresents>,
             Without<CracktroLogoLetter>,
             Without<CracktroCreditLine>,
+            Without<CracktroTickerChar>,
         ),
     >,
     mut tagline_q: Query<
@@ -520,6 +538,7 @@ pub fn animate_cracktro(
             Without<CracktroPresents>,
             Without<CracktroLogoLetter>,
             Without<CracktroCreditLine>,
+            Without<CracktroTickerChar>,
         ),
     >,
     mut hint_q: Query<
@@ -530,6 +549,7 @@ pub fn animate_cracktro(
             Without<CracktroTagline>,
             Without<CracktroLogoLetter>,
             Without<CracktroCreditLine>,
+            Without<CracktroTickerChar>,
         ),
     >,
 ) {
@@ -663,12 +683,32 @@ pub fn animate_cracktro(
         color.0 = Color::hsl(hue.rem_euclid(360.0), 0.52, 0.82);
     }
 
-    // Scroller : translation horizontale en boucle dans le viewport clippé
-    for (ticker, mut tf) in &mut ticker_q {
-        let span = ticker.span_vw.max(1.0);
-        let prog = t * ticker.speed;
-        let x = 100.0 - (prog - (prog / span).floor() * span);
-        tf.translation = Val2::new(vw(x), Val::Px(0.0));
+    // Sine scroller : défilement lent + ondulation sinusoïdale par caractère
+    let ticker_aspect = window_q
+        .single()
+        .map(|w| w.width() / w.height().max(1.0))
+        .unwrap_or(16.0 / 9.0);
+    let view_vh = ticker_aspect * 100.0;
+    let advance_vh = 2.42;
+    let total_vh = TICKER_TEXT.chars().count() as f32 * advance_vh;
+    let gap_vh = 24.0;
+    let span_vh = total_vh + view_vh + gap_vh + 12.0;
+    let speed_vh = 16.0;
+    let progress = clock.open_age * speed_vh + (view_vh - 14.0);
+    let phase = progress - (progress / span_vh).floor() * span_vh;
+    let x_start = view_vh + 12.0 - phase;
+    let baseline_vh = (6.1 - 2.15) * 0.5;
+    for (tc, mut tf, mut color) in &mut ticker_q {
+        let idx = tc.index as f32;
+        let x = x_start + idx * advance_vh;
+        let wave_phase = x * 0.37 + t * 2.15;
+        // translation = offset relatif au parent clippé (top 63.6%), unités viewport
+        let y = baseline_vh + 1.15 * wave_phase.sin();
+        tf.translation = Val2::new(vh(x), vh(y));
+        tf.rotation = Rot2::radians(0.10 * wave_phase.cos());
+        let hue = (190.0 + 105.0 * (x * 0.045 + t * 1.15).sin()).rem_euclid(360.0);
+        let light = 0.64 + 0.12 * (wave_phase * 1.6 + 0.7).sin();
+        color.0 = Color::hsl(hue, 0.78, light);
     }
 
     // Couleurs pulsées des textes secondaires

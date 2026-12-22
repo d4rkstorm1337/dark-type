@@ -130,8 +130,10 @@ années 2000, avec les crédits du projet animés par-dessus des effets GPU et U
   droite), 12 segments par canal passant du vert au jaune puis au rouge. Le niveau est synthétisé
   en rythme sur le tempo 128 BPM du thème de menu (pulsation kick + oscillations par canal),
   avec segment de crête plus lumineux et segments éteints assombris par bande de couleur.
-- **Sine scroller** en bas : long texte pixel défilant en boucle (code, GFX, musique, ray tracing,
-  greetings aux sceners), dans un bandeau bordé cyan clippé.
+- **Sine scroller** en bas : long texte pixel défilant **lentement** en boucle (16 vh/s, ~3,5×
+  plus lent qu'avant) dans un bandeau bordé cyan clippé. Chaque caractère est un nœud texte
+  indépendant positionné sur une **onde sinusoïdale** (amplitude ~1,15 vh, longueur d'onde ~17 vh,
+  phase mobile, légère rotation suivant la pente) et sa teinte ondule le long de la vague.
 - Bouton **RETOUR** dans le même style hexagonal que le menu + invite clignotante
   `ECHAP / ENTREE / CLIC SUR RETOUR : QUITTER LA DEMO`.
 - Police pixel **Press Start 2P** (SIL OFL, `assets/fonts/PressStart2P-Regular.ttf` et licence

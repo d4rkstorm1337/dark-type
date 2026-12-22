@@ -190,6 +190,35 @@ def make_button(name, w, h, hover, main):
     print("[ui] bouton ->", path, final.size)
 
 
+def build_vectorball():
+    """Boule vectorielle ombrée (blanche, teintée à l'affichage) avec halo additif."""
+    S = 128
+    img = np.zeros((S, S, 4), dtype=np.uint8)
+    c = S * 0.5
+    R = S * 0.36
+    lx, ly, lz = -0.45, -0.55, 0.70
+    ln = math.sqrt(lx * lx + ly * ly + lz * lz)
+    lx, ly, lz = lx / ln, ly / ln, lz / ln
+    for y in range(S):
+        for x in range(S):
+            dx = (x + 0.5 - c) / R
+            dy = (y + 0.5 - c) / R
+            rr = math.sqrt(dx * dx + dy * dy)
+            if rr <= 1.0:
+                nz = math.sqrt(max(0.0, 1.0 - rr * rr))
+                diff = max(0.0, dx * lx + dy * ly + nz * lz)
+                rim = (1.0 - nz) ** 2 * 0.45
+                spec = max(0.0, dx * -0.35 + dy * -0.45 + nz * 0.82) ** 28 * 0.95
+                val = min(1.0, 0.16 + 0.95 * diff + rim + spec)
+                img[y, x] = (int(255 * val), int(255 * val), int(255 * val), 255)
+            else:
+                g = math.exp(-(rr - 1.0) * 5.2) * 0.38
+                img[y, x] = (255, 255, 255, int(255 * g))
+    path = os.path.join(UI, "vectorball.png")
+    Image.fromarray(img, "RGBA").save(path)
+    print("[ui] vectorball ->", path)
+
+
 def build_buttons():
     make_button("btn_main.png", 1400, 140, hover=False, main=True)
     make_button("btn_main_hover.png", 1400, 140, hover=True, main=True)
@@ -200,3 +229,4 @@ def build_buttons():
 if __name__ == "__main__":
     build_background()
     build_buttons()
+    build_vectorball()

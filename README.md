@@ -121,6 +121,15 @@ années 2000, avec les crédits du projet animés par-dessus des effets GPU et U
   illustration, modèles Blender, textures, musiques/SFX, moteur Bevy, ray tracing, polices,
   remerciements.
 - **Tagline démo** « 100% ORIGINAL - NO ASSETS WERE STOLEN… » qui pulse en doré.
+- **Vectorballs 3D** (58 boules vectorielles ombrées, sprite sphérique procédural
+  `assets/ui/vectorball.png` teinté par boule avec halo) :
+  - à gauche, un **tore noué (2,3)** de 30 boules en rotation 3D projetée en perspective ;
+  - à droite, une **double hélice ADN** de 28 boules (brins or/magenta) en rotation ;
+  - taille, luminosité et alpha varient selon la profondeur, teintes arc-en-ciel animées.
+- **VU-mètres stéréo** : deux panneaux à LED segmentées (canal gauche à gauche, canal droit à
+  droite), 12 segments par canal passant du vert au jaune puis au rouge. Le niveau est synthétisé
+  en rythme sur le tempo 128 BPM du thème de menu (pulsation kick + oscillations par canal),
+  avec segment de crête plus lumineux et segments éteints assombris par bande de couleur.
 - **Sine scroller** en bas : long texte pixel défilant en boucle (code, GFX, musique, ray tracing,
   greetings aux sceners), dans un bandeau bordé cyan clippé.
 - Bouton **RETOUR** dans le même style hexagonal que le menu + invite clignotante
@@ -298,7 +307,7 @@ Reproduire :
 python3 tools/gen_textures.py                       # textures -> assets/textures/*.png
 blender -b --python tools/blender_build_assets.py   # modèles -> assets/models/*.glb + .blend
 python3 tools/gen_audio.py                          # musiques OGG + SFX WAV -> assets/audio/
-python3 tools/prep_menu_art.py                      # fond DARK-TYPE retouché + boutons UI -> assets/ui/
+python3 tools/prep_menu_art.py                      # fond DARK-TYPE, boutons UI + sprite vectorball -> assets/ui/
 ```
 
 ## Architecture du code

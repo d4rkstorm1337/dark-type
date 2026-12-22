@@ -12,6 +12,7 @@ use bevy::{
     shader::ShaderRef,
     text::FontSize,
     ui_widgets::{Activate, Button, observe},
+    window::Window,
 };
 
 use crate::menu::{MenuAction, MenuButton, MenuClicks};
@@ -51,6 +52,7 @@ pub struct CracktroAssets {
     pub material: Handle<CracktroMaterial>,
     pub font_pixel: Handle<Font>,
     pub font_body: Handle<Font>,
+    pub ball: Handle<Image>,
 }
 
 pub fn setup_cracktro_assets(
@@ -64,6 +66,7 @@ pub fn setup_cracktro_assets(
         }),
         font_pixel: asset_server.load("fonts/PressStart2P-Regular.ttf"),
         font_body: asset_server.load("fonts/Rajdhani-Bold.ttf"),
+        ball: asset_server.load("ui/vectorball.png"),
     });
 }
 
@@ -98,6 +101,21 @@ pub struct CracktroTagline;
 #[derive(Component)]
 pub struct CracktroHint;
 
+#[derive(Component)]
+pub struct VectorBall {
+    pub cluster: u8,
+    pub index: usize,
+    pub total: usize,
+}
+
+#[derive(Component)]
+pub struct VuSegment {
+    pub panel: u8,
+    pub seg: u8,
+}
+
+const VU_SEGS: usize = 12;
+
 fn shadow() -> TextShadow {
     TextShadow {
         offset: Vec2::new(0.0, 3.0),
@@ -122,6 +140,56 @@ pub fn spawn_cracktro(
         },
         MaterialNode(assets.material.clone()),
     ));
+
+    // 1b) Vectorballs : tore noué 3D (gauche, 30 boules) + double hélice ADN (droite, 28 boules)
+    for i in 0..30 {
+        c.spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                top: px(0),
+                width: vh(2.65),
+                height: vh(2.65),
+                ..default()
+            },
+            ImageNode {
+                image: assets.ball.clone(),
+                color: Color::WHITE,
+                image_mode: NodeImageMode::Stretch,
+                ..default()
+            },
+            UiTransform::default(),
+            VectorBall {
+                cluster: 0,
+                index: i,
+                total: 30,
+            },
+        ));
+    }
+    for i in 0..28 {
+        c.spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: px(0),
+                top: px(0),
+                width: vh(2.65),
+                height: vh(2.65),
+                ..default()
+            },
+            ImageNode {
+                image: assets.ball.clone(),
+                color: Color::WHITE,
+                image_mode: NodeImageMode::Stretch,
+                ..default()
+            },
+            UiTransform::default(),
+            VectorBall {
+                cluster: 1,
+                index: i,
+                total: 28,
+            },
+        ));
+    }
 
     // 2) Logo pixel « DARK-TYPE » ondulant et arc-en-ciel
     c.spawn(Node {
@@ -323,6 +391,88 @@ pub fn spawn_cracktro(
             CracktroHint,
         ));
     });
+
+    // 9) VU-mètres stéréo segmentés (LED vert/jaune/rouge), un panneau par canal
+    for (panel, title, left, accent) in [
+        (
+            0u8,
+            "VU-METRE - CANAL GAUCHE",
+            4.0f32,
+            Color::srgb(0.52, 0.9, 1.0),
+        ),
+        (
+            1u8,
+            "VU-METRE - CANAL DROIT",
+            79.0f32,
+            Color::srgb(1.0, 0.8, 0.35),
+        ),
+    ] {
+        c.spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                left: percent(left),
+                top: percent(70.3),
+                width: percent(17.0),
+                height: vh(15.2),
+                flex_direction: FlexDirection::Column,
+                align_items: AlignItems::Center,
+                padding: UiRect::all(vh(0.55)),
+                row_gap: vh(0.35),
+                border: UiRect::all(px(2.0)),
+                ..default()
+            },
+            BackgroundColor(Color::srgba(0.012, 0.008, 0.038, 0.84)),
+            BorderColor::all(Color::srgba(0.32, 0.78, 1.0, 0.55)),
+        ))
+        .with_children(|p| {
+            p.spawn((
+                Text::new(title),
+                TextFont {
+                    font: assets.font_pixel.clone().into(),
+                    font_size: FontSize::Vh(0.98),
+                    ..default()
+                },
+                TextColor(accent),
+                shadow(),
+            ));
+            p.spawn((Node {
+                width: percent(76),
+                flex_direction: FlexDirection::ColumnReverse,
+                row_gap: vh(0.26),
+                ..default()
+            },))
+                .with_children(|col| {
+                    for seg in 0..VU_SEGS {
+                        col.spawn((
+                            Node {
+                                width: percent(100),
+                                height: vh(0.64),
+                                border_radius: BorderRadius::all(px(2.0)),
+                                ..default()
+                            },
+                            BackgroundColor(Color::srgba(0.03, 0.06, 0.08, 0.85)),
+                            VuSegment {
+                                panel,
+                                seg: seg as u8,
+                            },
+                        ));
+                    }
+                });
+        });
+    }
+}
+
+fn vu_level(t: f32, ch: f32) -> f32 {
+    // Les crédits tournent sur la musique de menu (intro cracktro 128 BPM).
+    let beat = (t / 0.46875).fract();
+    let kick = (-beat * 6.5).exp();
+    let s = 0.10
+        + 0.27 * (t * 2.1 + ch * 1.3 + 0.4).sin().abs()
+        + 0.17 * (t * 4.7 + ch * 0.9 + 1.1).sin().abs()
+        + 0.10 * (t * 9.3 + ch * 2.1).sin().abs()
+        + 0.30 * kick
+        + 0.05 * (t * 0.37 + ch * 1.7).sin();
+    s.clamp(0.03, 1.0)
 }
 
 /// Anime tous les éléments de la mini-cracktro (shader, logo, crédits, scroller).
@@ -332,15 +482,29 @@ pub fn animate_cracktro(
     assets: Res<CracktroAssets>,
     mut clock: ResMut<CracktroClock>,
     mut materials: ResMut<Assets<CracktroMaterial>>,
-    mut logo_q: Query<(&CracktroLogoLetter, &mut UiTransform, &mut TextColor)>,
+    window_q: Query<&Window>,
+    mut logo_q: Query<(&CracktroLogoLetter, &mut UiTransform, &mut TextColor), Without<VectorBall>>,
     mut lines_q: Query<
         (&CracktroCreditLine, &mut UiTransform, &mut TextColor),
-        Without<CracktroLogoLetter>,
+        (Without<CracktroLogoLetter>, Without<VectorBall>),
     >,
     mut ticker_q: Query<
         (&CracktroTicker, &mut UiTransform),
-        (Without<CracktroLogoLetter>, Without<CracktroCreditLine>),
+        (
+            Without<CracktroLogoLetter>,
+            Without<CracktroCreditLine>,
+            Without<VectorBall>,
+        ),
     >,
+    mut balls_q: Query<
+        (&VectorBall, &mut UiTransform, &mut ImageNode),
+        (
+            Without<CracktroLogoLetter>,
+            Without<CracktroCreditLine>,
+            Without<CracktroTicker>,
+        ),
+    >,
+    mut vu_q: Query<(&VuSegment, &mut BackgroundColor)>,
     mut presents_q: Query<
         &mut TextColor,
         (
@@ -386,6 +550,97 @@ pub fn animate_cracktro(
     }
     if !ui_state.credits_open {
         return;
+    }
+
+    // Vectorballs 3D : tore noué à gauche, double hélice ADN à droite
+    if let Ok(window) = window_q.single() {
+        let aspect = window.width() / window.height().max(1.0);
+        for (ball, mut tf, mut img) in &mut balls_q {
+            let i = ball.index as f32;
+            let n = ball.total as f32;
+            let (nx, ny, nz, hue, sat, light, size_mul) = if ball.cluster == 0 {
+                let a = i / n * std::f32::consts::TAU;
+                let r = 2.02 + 0.85 * (3.0 * a + t * 0.7).cos();
+                let x = r * (2.0 * a + t * 0.55).cos();
+                let y = r * (2.0 * a + t * 0.55).sin();
+                let z = 0.98 * (3.0 * a + t * 0.7).sin();
+                let ry = t * 0.62 + 0.35;
+                let (sy, cy) = (ry.sin(), ry.cos());
+                let x2 = x * cy + z * sy;
+                let z2 = -x * sy + z * cy;
+                let rx = 0.45 * (t * 0.37).sin();
+                let (sx, cx) = (rx.sin(), rx.cos());
+                let y2 = y * cx - z2 * sx;
+                let z3 = y * sx + z2 * cx;
+                let hue = 172.0 + 76.0 * (t * 0.55 + i * 0.11).sin() + i * 7.0;
+                (x2 / 2.85, y2 / 2.85, z3 / 1.15, hue, 0.82, 0.55, 1.0)
+            } else {
+                let strand = (ball.index % 2) as f32;
+                let k = (ball.index / 2) as f32;
+                let u = (k / 13.0) * 2.0 - 1.0;
+                let a = u * 7.4 + t * 1.55 + strand * std::f32::consts::PI;
+                let x = a.cos();
+                let z = a.sin();
+                let y = u * 2.7;
+                let tilt = 0.25 * (t * 0.4).sin();
+                let (st, ct) = (tilt.sin(), tilt.cos());
+                let x2 = x * ct - y * st;
+                let y2 = x * st + y * ct;
+                let hue = if ball.index % 2 == 0 {
+                    42.0 + 30.0 * (t * 0.8 + k * 0.3).sin()
+                } else {
+                    305.0 + 36.0 * (t * 0.7 + k * 0.28).sin()
+                };
+                (x2 / 2.85, y2 / 2.85, z / 1.15, hue, 0.86, 0.58, 1.06)
+            };
+            let persp = (1.0 + nz * 0.28).clamp(0.70, 1.34);
+            let center_x_vh = if ball.cluster == 0 {
+                0.14 * aspect * 100.0
+            } else {
+                0.86 * aspect * 100.0
+            };
+            let tx = center_x_vh + nx * 10.5 * persp;
+            let ty = 39.0 + ny * 12.5 * persp;
+            tf.translation = Val2::new(vh(tx - 1.32), vh(ty - 1.32));
+            tf.scale = Vec2::splat(persp * size_mul);
+            let depth01 = ((nz + 1.0) * 0.5).clamp(0.0, 1.0);
+            let alpha = 0.42 + 0.58 * depth01 * depth01;
+            let final_hue = (hue + t * 38.0).rem_euclid(360.0);
+            let l = (light - 0.10 + 0.20 * depth01).clamp(0.3, 0.78);
+            img.color = Color::hsl(final_hue, sat, l).with_alpha(alpha);
+        }
+    }
+
+    // VU-mètres stéréo (LED segmentées, niveau calé sur le tempo 128 BPM)
+    for (seg, mut bg) in &mut vu_q {
+        let level = vu_level(t, if seg.panel == 0 { 0.0 } else { 1.0 });
+        let segf = seg.seg as f32;
+        let lit_f = level * VU_SEGS as f32;
+        let lit = segf + 0.25 <= lit_f;
+        if lit {
+            let (r, g, b) = if seg.seg < 6 {
+                (0.14, 1.0, 0.45)
+            } else if seg.seg < 9 {
+                (1.0, 0.82, 0.18)
+            } else {
+                (1.0, 0.2, 0.24)
+            };
+            let near_top = (1.0 - (lit_f - segf).clamp(0.0, 1.0)) * 0.35;
+            bg.0 = Color::srgba(
+                (r + near_top).min(1.0),
+                (g + near_top).min(1.0),
+                (b + near_top).min(1.0),
+                0.96,
+            );
+        } else {
+            bg.0 = if seg.seg < 6 {
+                Color::srgba(0.02, 0.09, 0.055, 0.9)
+            } else if seg.seg < 9 {
+                Color::srgba(0.09, 0.075, 0.02, 0.9)
+            } else {
+                Color::srgba(0.09, 0.025, 0.03, 0.9)
+            };
+        }
     }
 
     // Logo pixel ondulant, chaque lettre saute et change de teinte

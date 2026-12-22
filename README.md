@@ -1,14 +1,18 @@
 # DARK-TYPE
 
 Shoot'em up 3D à scroll horizontal (esprit **R-Type**), écrit en **Rust / Bevy 0.20 / wgpu / Vulkan**,
-avec des vaisseaux, ennemis et boss modélisés dans **Blender 5.2** et exportés en GLB, une
-bande-son **chiptune / cracktro** (thème de menu `MAK.XM` fourni par le joueur + musiques/SFX synthétisés), un **mode 2 joueurs coopératif** avec
-touches configurables, une **jauge de coque de 15 impacts** et un **mode cheat** invincible.
+avec des vaisseaux et ennemis modélisés dans **Blender 5.2** et exportés en GLB, **10 niveaux**
+avec **10 boss de fin de niveau** aux thèmes visuels distincts, une bande-son **chiptune / cracktro**
+(thème de menu `MAK.XM` fourni par le joueur + musiques/SFX synthétisés), un **mode 2 joueurs
+coopératif** avec touches configurables, une **jauge de coque de 20 impacts**, un équilibrage
+accessible et un **mode cheat** invincible.
 
 ![Menu DARK-TYPE](docs/screenshots/menu.png)
 ![Credits](docs/screenshots/menu_credits.png)
 ![Gameplay 2 joueurs](docs/screenshots/gameplay_2p.png)
 ![Boss Goliath Cruiser](docs/screenshots/boss_orbit.png)
+![Boss Verdant Leviathan](docs/screenshots/boss_emerald.png)
+![Boss Omega Overlord](docs/screenshots/boss_omega.png)
 ![Configuration des touches](docs/screenshots/controls.png)
 
 ## Lancer le jeu
@@ -177,35 +181,51 @@ années 2000, avec les crédits du projet animés par-dessus des effets GPU et U
   suivant ; la partie s'arrête quand tous les joueurs sont hors jeu.
 - En benchmark : `--players 2` force le mode 2 joueurs (le bot pilote les deux vaisseaux).
 
-## Jauge de coque (15 impacts), bonus d'énergie et cheat
+## Jauge de coque (20 impacts), bonus d'énergie et cheat
 
-- Chaque vaisseau possède une **jauge de coque de 15 points** (affichée en barre + `COQUE x / 15`
-  dans le HUD, barre cyan pour P1, dorée pour P2).
+- Chaque vaisseau possède une **jauge de coque de 20 points** (affichée en barre + `COQUE x / 20`
+  dans le HUD, barre cyan pour P1, dorée pour P2) et commence avec **5 vies**.
 - Chaque impact ennemi (projectile ou collision directe avec un ennemi/boss) retire **1 point**
-  de coque. Une courte invulnérabilité de 0,32 s après impact évite les multi-hits sur une même
-  rafale. À 5 points ou moins, la barre passe au rouge.
+  de coque. Une invulnérabilité de 0,75 s après impact évite les multi-hits sur une même rafale.
+  À 5 points ou moins, la barre passe au rouge.
 - Quand la coque atteint 0 : le vaisseau est détruit, **une vie** est consommée, le vaisseau
-  réapparaît avec la coque pleine, 2,8 s d'invulnérabilité et **une arme perd un niveau** (min. 1).
+  réapparaît avec la coque pleine, 3,5 s d'invulnérabilité et **une arme perd un niveau** (min. 1).
   À 0 vie, le joueur est éliminé (HORS JEU) ; Game Over quand tous les joueurs sont éliminés.
-- Au passage de chapitre : coque restaurée à 15 pour tous, +1 vie (max 5), et les joueurs HORS JEU
+- Au passage de chapitre : coque restaurée à 20 pour tous, +1 vie (max 9), et les joueurs HORS JEU
   sont réanimés avec 1 vie.
-- **Bonus d'énergie** (cellule verte en croix, +5 coque, max 15) : lâché par les ennemis avec
-  10 % de chance dès qu'un joueur est blessé, garanti tous les 4 kills si un joueur a perdu de la
+- **Bonus d'énergie** (cellule verte en croix, **+8 coque**, max 20) : lâché par les ennemis avec
+  18 % de chance dès qu'un joueur est blessé, garanti tous les 3 kills si un joueur a perdu de la
   coque, et toujours par les Diviseurs dans ce cas. Si la coque est déjà pleine, donne +1000 points.
-- **Bonus de vie** (cristal doré/rouge, +1 vie max 5) : 2,5 % de chance sur un kill quand un joueur
-  a moins de 5 vies.
-- Les **cristaux d'arme** restent garantis sur les bombardiers, au 2e kill et tous les 9 kills.
+- **Bonus de vie** (cristal doré/rouge, +1 vie max 9) : 4 % de chance sur un kill quand un joueur
+  a moins de 9 vies.
+- Les **cristaux d'arme** sont garantis sur les bombardiers, au 2e kill et tous les 9 kills, et les
+  chances de drop des autres ennemis ont été augmentées.
+- **Équilibrage accessible** : PV ennemis réduits d'environ 55 % (Drone 28, Intercepteur 38,
+  Artilleur 95, Diviseur 90, Astéroïde 55, Bombardier 230), montée en puissance par niveau réduite
+  (×1 + 0,10/niveau), projectiles ennemis 18 % plus lents et 12 % plus petits, cadences de tir
+  allégées, PV des boss réduits de 1200 à 2700 et motifs de boss ralentis.
 - **Mode cheat** : `--cheat` (ou `--god`) au lancement, ou touche **F8** en jeu/menu. Le vaisseau
   est invincible (aucun impact ne réduit la coque), le HUD affiche `[CHEAT: INVINCIBLE]` et un
   message confirme l'activation/désactivation. `--benchmark` active aussi le cheat pour le bot.
 
 ## Contenu de jeu
 
-- **3 chapitres** avec thèmes visuels distincts, ~45-56 s de vagues scriptées puis un **boss** :
+- **10 niveaux / chapitres** avec thèmes visuels distincts (planètes procédurales, nébuleuses,
+  éclairages, décors et lumières d'ambiance dédiés), ~42-52 s de vagues puis un **boss de fin de
+  niveau** :
   1. **ORBITAL DAWN** — planète océanique, nébuleuse bleue — *GOLIATH CRUISER*
   2. **CRIMSON BELT** — géante gazeuse, ceinture d'astéroïdes, planète volcanique — *HYDRA SENTINEL*
   3. **VOID CITADEL** — mégastructure orbitale, nébuleuse émeraude/violette — *NOVA TYRANT*
-- **Boss à 3 phases** (66 % et 33 % de PV), annulation des projectiles à chaque phase, motifs
+  4. **EMERALD NEBULA** — géante émeraude, cristaux et spores lumineuses — *VERDANT LEVIATHAN*
+  5. **SOLAR FOUNDRY** — géante solaire, plateformes et anneaux de forge — *HELIOS FORGE*
+  6. **CRYONIC ABYSS** — géante de glace, aiguilles de glace et éclats — *FROST SERAPH*
+  7. **AMETHYST RIFT** — monde violet, portails prismatiques et éclats — *PRISM ARCHON*
+  8. **OBSIDIAN FLEET** — planète volcanique, flotte noire et lueurs rouges — *OBSIDIAN WARLORD*
+  9. **GOLDEN SPIRAL** — monde d'or, anneaux et spirales célestes — *AURELIA COLOSSUS*
+  10. **OMEGA THRONE** — citadelle oméga, anneaux et monolithes écarlates — *OMEGA OVERLORD*
+- **10 boss uniques** (3 GLB Blender + 7 boss procéduraux dédiés combinant coques PBR, orbes,
+  cristaux, ailes, canons, couronnes, anneaux et satellites en orbite, avec lumières colorées et
+  bloom), **3 phases** (66 % et 33 % de PV), annulation des projectiles à chaque phase, motifs
   variés (visées, anneaux, spirales, murs à trou, orbes auto-guidés, lances) et barre de vie dédiée.
 - **5 armes × 4 niveaux** : **PULSE**, **SPREAD**, **LASER** perforant, **HOMING**,
   **FORCE** (2 puis 4 drones en orbite qui tirent automatiquement).
@@ -228,6 +248,7 @@ exportés en **GLB** (matériaux PBR + textures de panneaux intégrées) :
 | Boss 1 — Goliath Cruiser | `assets/models/boss_cruiser.glb` | 11 792 faces |
 | Boss 2 — Hydra Sentinel | `assets/models/boss_sentinel.glb` | 18 396 faces |
 | Boss 3 — Nova Tyrant | `assets/models/boss_tyrant.glb` | 12 174 faces |
+| Boss 4 à 10 — Verdant Leviathan, Helios Forge, Frost Seraph, Prism Archon, Obsidian Warlord, Aurelia Colossus, Omega Overlord | procéduraux Bevy (`src/models.rs` + `boss_mats`) | compositions de primitives PBR/émissives, spinner et lumières |
 
 - Script générateur : `tools/blender_build_assets.py` ; scène éditable :
   `assets/blender/dark_type_assets.blend`.
@@ -319,7 +340,7 @@ Reproduire :
 | `--rt` | Active le ray tracing matériel Solari (GPU RTX requis) |
 | `--cheat` (ou `--god`) | Mode cheat : vaisseau invincible (aussi F8 en jeu) |
 | `--players 1\|2` | Force le nombre de joueurs (écrit dans `controls.cfg`) |
-| `--chapter 1..3` | Chapitre de départ |
+| `--chapter 1..10` | Chapitre / niveau de départ (1 à 10) |
 | `--autostart` | Saute le menu |
 | `--autoplay` | Bot de démonstration (pilote les 2 vaisseaux en 2 joueurs) |
 | `--god` | Alias de `--cheat` (utilisé par `--benchmark`) |
@@ -352,12 +373,12 @@ src/
   controls.rs  écran de configuration des touches/joueurs (navigation, capture, anti-doublon)
   assets.rs    meshes/matériaux procéduraux, textures nébuleuses/planètes, handles GLB + audio
   audio.rs     chargement audio, musique par état/chapitre/boss, pause, SFX
-  models.rs    instances GLB Blender (joueur P1/P2, ennemis, boss, pod) + flammes/bouclier
+  models.rs    instances GLB Blender (joueur P1/P2, ennemis, boss 1-3, pod) + boss procéduraux 4-10 + flammes/bouclier
   world.rs     caméra (suit 1 ou 2 joueurs), lumières, thèmes, ciel, étoiles, astéroïdes, RT auto
   player.rs    joueurs multiples, entrées configurables, tir, bouclier, traînée, drones Force par joueur
   weapons.rs   projectiles, tirs des 5 armes, ciblage
-  enemies.rs   IA ennemis (ciblage joueur le plus proche), boss 3 phases
-  waves.rs     scripts de vagues des 3 chapitres, progression, réanimation des joueurs au chapitre
+  enemies.rs   IA ennemis (ciblage joueur le plus proche), boss 3 phases, équilibrage accessible
+  waves.rs     vagues des 10 chapitres, progression, réanimation des joueurs au chapitre
   combat.rs    collisions multi-joueurs, impacts de coque, mort/respawn, drops (arme/énergie/vie)
   pickups.rs   cristaux d'arme, cellules d'énergie (+5 coque), bonus de vie (+1 vie)
   fx.rs        particules, ondes de choc, explosions différées
@@ -377,6 +398,6 @@ controls.cfg   configuration joueurs/touches (créée au lancement, non versionn
 - **Audio** : le thème de menu est le module `MAK.XM` fourni par le joueur (rendu libopenmpt) ;
   thèmes de chapitres/boss et SFX sont synthétisés localement, pas des productions ElevenLabs ;
   pas de mixage dynamique avancé.
-- Équilibrage 2 joueurs / jauge 15 impacts à affiner sur de vraies sessions humaines (les bots
+- Équilibrage 2 joueurs / jauge 20 impacts à affiner sur de vraies sessions humaines (les bots
   servent aux tests et benchmarks).
 - Les cibles 2080 Ti / 3090 / 4090 sont extrapolées des mesures RTX 3070, pas mesurées directement.

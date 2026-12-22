@@ -44,6 +44,8 @@ pub struct GameAssets {
     pub boss_hull: Handle<StandardMaterial>,
     pub boss_trim: Handle<StandardMaterial>,
     pub boss_core: Handle<StandardMaterial>,
+    /// Matériaux de coque des boss 4 à 10 (émeraude, forge, glace, améthyste, obsidienne, or, oméga).
+    pub boss_mats: [Handle<StandardMaterial>; 7],
 
     // Matériaux émissifs (HDR)
     pub glow_cyan: Handle<StandardMaterial>,
@@ -61,7 +63,7 @@ pub struct GameAssets {
 
     // Décor
     pub asteroid_mats: [Handle<StandardMaterial>; 3],
-    pub planet_mats: [Handle<StandardMaterial>; 6],
+    pub planet_mats: [Handle<StandardMaterial>; 10],
     pub ring_mats: [Handle<StandardMaterial>; 2],
     pub star_mats: [Handle<StandardMaterial>; 3],
     pub sky_mats: [Handle<StandardMaterial>; 3],
@@ -378,6 +380,15 @@ pub fn setup_assets(
     let boss_hull = materials.add(pbr(Color::srgb(0.28, 0.25, 0.38), 0.5, 0.32));
     let boss_trim = materials.add(pbr(Color::srgb(0.8, 0.54, 0.2), 0.65, 0.26));
     let boss_core = materials.add(glow(12.0, 2.2, 0.4));
+    let boss_mats = [
+        materials.add(pbr(Color::srgb(0.08, 0.34, 0.20), 0.55, 0.28)),
+        materials.add(pbr(Color::srgb(0.45, 0.17, 0.05), 0.62, 0.26)),
+        materials.add(pbr(Color::srgb(0.36, 0.58, 0.78), 0.5, 0.16)),
+        materials.add(pbr(Color::srgb(0.30, 0.13, 0.48), 0.55, 0.24)),
+        materials.add(pbr(Color::srgb(0.035, 0.035, 0.055), 0.72, 0.20)),
+        materials.add(pbr(Color::srgb(0.78, 0.58, 0.16), 0.82, 0.18)),
+        materials.add(pbr(Color::srgb(0.38, 0.04, 0.09), 0.65, 0.24)),
+    ];
 
     let glow_cyan = materials.add(glow(0.4, 6.0, 11.0));
     let glow_blue = materials.add(glow(0.8, 3.2, 12.0));
@@ -415,7 +426,7 @@ pub fn setup_assets(
     let station_mat = materials.add(pbr(Color::srgb(0.16, 0.17, 0.24), 0.5, 0.4));
 
     // --- Textures de planètes ---
-    let planet_specs: [(u64, [[f32; 3]; 4], bool, bool); 6] = [
+    let planet_specs: [(u64, [[f32; 3]; 4], bool, bool); 10] = [
         // océanique
         (
             11,
@@ -488,13 +499,61 @@ pub fn setup_assets(
             false,
             false,
         ),
+        // geante emeraude
+        (
+            77,
+            [
+                [8.0, 38.0, 28.0],
+                [18.0, 95.0, 58.0],
+                [70.0, 190.0, 118.0],
+                [205.0, 255.0, 225.0],
+            ],
+            true,
+            false,
+        ),
+        // geante solaire doree
+        (
+            88,
+            [
+                [90.0, 18.0, 6.0],
+                [215.0, 82.0, 18.0],
+                [255.0, 178.0, 48.0],
+                [255.0, 242.0, 190.0],
+            ],
+            true,
+            false,
+        ),
+        // geante de glace bleue
+        (
+            99,
+            [
+                [16.0, 46.0, 78.0],
+                [64.0, 138.0, 192.0],
+                [168.0, 226.0, 252.0],
+                [244.0, 252.0, 255.0],
+            ],
+            false,
+            false,
+        ),
+        // monde d'obsidienne et d'or
+        (
+            111,
+            [
+                [28.0, 20.0, 34.0],
+                [105.0, 70.0, 52.0],
+                [220.0, 162.0, 72.0],
+                [255.0, 236.0, 182.0],
+            ],
+            false,
+            true,
+        ),
     ];
     let mut planet_mats_vec = Vec::new();
     for (seed, pal, bands, cracks) in planet_specs {
         let img = images.add(make_planet(seed, pal, bands, cracks));
         planet_mats_vec.push(materials.add(lit_texture(img, 0.12)));
     }
-    let planet_mats: [Handle<StandardMaterial>; 6] = planet_mats_vec.try_into().unwrap();
+    let planet_mats: [Handle<StandardMaterial>; 10] = planet_mats_vec.try_into().unwrap();
 
     let ring_mats = [
         materials.add(pbr(Color::srgb(0.62, 0.5, 0.34), 0.2, 0.7)),
@@ -588,6 +647,7 @@ pub fn setup_assets(
         boss_hull,
         boss_trim,
         boss_core,
+        boss_mats,
         glow_cyan,
         glow_blue,
         glow_red,

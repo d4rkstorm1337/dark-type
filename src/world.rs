@@ -85,6 +85,160 @@ const PLANETS_2: &[PlanetSpec] = &[
     },
 ];
 
+const PLANETS_3: &[PlanetSpec] = &[
+    PlanetSpec {
+        mat: 6,
+        pos: [-28.0, 12.0, -72.0],
+        radius: 22.0,
+        ring: Some(0),
+    },
+    PlanetSpec {
+        mat: 5,
+        pos: [18.0, -14.0, -54.0],
+        radius: 4.2,
+        ring: None,
+    },
+    PlanetSpec {
+        mat: 0,
+        pos: [26.0, 16.0, -78.0],
+        radius: 3.2,
+        ring: None,
+    },
+];
+const PLANETS_4: &[PlanetSpec] = &[
+    PlanetSpec {
+        mat: 7,
+        pos: [26.0, -10.0, -78.0],
+        radius: 22.0,
+        ring: Some(0),
+    },
+    PlanetSpec {
+        mat: 2,
+        pos: [-26.0, 14.0, -66.0],
+        radius: 11.0,
+        ring: None,
+    },
+    PlanetSpec {
+        mat: 5,
+        pos: [-8.0, -16.0, -50.0],
+        radius: 4.0,
+        ring: None,
+    },
+];
+const PLANETS_5: &[PlanetSpec] = &[
+    PlanetSpec {
+        mat: 8,
+        pos: [-26.0, -10.0, -72.0],
+        radius: 18.0,
+        ring: Some(1),
+    },
+    PlanetSpec {
+        mat: 3,
+        pos: [24.0, 15.0, -66.0],
+        radius: 8.5,
+        ring: None,
+    },
+    PlanetSpec {
+        mat: 5,
+        pos: [4.0, -15.0, -54.0],
+        radius: 3.6,
+        ring: None,
+    },
+];
+const PLANETS_6: &[PlanetSpec] = &[
+    PlanetSpec {
+        mat: 3,
+        pos: [28.0, 12.0, -76.0],
+        radius: 20.0,
+        ring: Some(1),
+    },
+    PlanetSpec {
+        mat: 4,
+        pos: [-26.0, -12.0, -58.0],
+        radius: 8.0,
+        ring: None,
+    },
+    PlanetSpec {
+        mat: 0,
+        pos: [-6.0, 18.0, -60.0],
+        radius: 4.0,
+        ring: None,
+    },
+];
+const PLANETS_7: &[PlanetSpec] = &[
+    PlanetSpec {
+        mat: 4,
+        pos: [-28.0, 15.0, -74.0],
+        radius: 18.0,
+        ring: None,
+    },
+    PlanetSpec {
+        mat: 9,
+        pos: [28.0, -12.0, -64.0],
+        radius: 11.0,
+        ring: Some(0),
+    },
+    PlanetSpec {
+        mat: 5,
+        pos: [2.0, -17.0, -52.0],
+        radius: 3.4,
+        ring: None,
+    },
+];
+const PLANETS_8: &[PlanetSpec] = &[
+    PlanetSpec {
+        mat: 9,
+        pos: [-30.0, 9.0, -76.0],
+        radius: 23.0,
+        ring: Some(0),
+    },
+    PlanetSpec {
+        mat: 2,
+        pos: [22.0, 16.0, -66.0],
+        radius: 7.5,
+        ring: None,
+    },
+    PlanetSpec {
+        mat: 0,
+        pos: [8.0, -15.0, -52.0],
+        radius: 3.8,
+        ring: None,
+    },
+];
+const PLANETS_9: &[PlanetSpec] = &[
+    PlanetSpec {
+        mat: 9,
+        pos: [0.0, 22.0, -82.0],
+        radius: 19.0,
+        ring: Some(1),
+    },
+    PlanetSpec {
+        mat: 3,
+        pos: [-30.0, -11.0, -62.0],
+        radius: 10.0,
+        ring: None,
+    },
+    PlanetSpec {
+        mat: 4,
+        pos: [27.0, -13.0, -58.0],
+        radius: 8.5,
+        ring: None,
+    },
+];
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum ThemeStyle {
+    Open,
+    Citadel,
+    CrystalGarden,
+    SolarFoundry,
+    IceSpires,
+    PrismGates,
+    Armada,
+    GoldenRings,
+    OmegaThrone,
+}
+
 pub struct Theme {
     pub sky: usize,
     pub ambient_color: Color,
@@ -95,11 +249,11 @@ pub struct Theme {
     pub fill_illuminance: f32,
     pub bg_speed: f32,
     pub planets: &'static [PlanetSpec],
-    pub station: bool,
+    pub style: ThemeStyle,
 }
 
 pub fn theme(index: usize) -> Theme {
-    match index % 3 {
+    match index.min(9) {
         0 => Theme {
             sky: 0,
             ambient_color: Color::srgb(0.55, 0.65, 0.85),
@@ -110,7 +264,7 @@ pub fn theme(index: usize) -> Theme {
             fill_illuminance: 2_600.0,
             bg_speed: 1.0,
             planets: PLANETS_0,
-            station: false,
+            style: ThemeStyle::Open,
         },
         1 => Theme {
             sky: 1,
@@ -122,9 +276,9 @@ pub fn theme(index: usize) -> Theme {
             fill_illuminance: 2_800.0,
             bg_speed: 1.15,
             planets: PLANETS_1,
-            station: false,
+            style: ThemeStyle::Open,
         },
-        _ => Theme {
+        2 => Theme {
             sky: 2,
             ambient_color: Color::srgb(0.55, 0.72, 0.7),
             ambient_brightness: 120.0,
@@ -134,7 +288,91 @@ pub fn theme(index: usize) -> Theme {
             fill_illuminance: 3_000.0,
             bg_speed: 1.1,
             planets: PLANETS_2,
-            station: true,
+            style: ThemeStyle::Citadel,
+        },
+        3 => Theme {
+            sky: 2,
+            ambient_color: Color::srgb(0.42, 0.82, 0.62),
+            ambient_brightness: 135.0,
+            sun_color: Color::srgb(0.82, 1.0, 0.9),
+            sun_illuminance: 36_000.0,
+            fill_color: Color::srgb(0.16, 0.95, 0.52),
+            fill_illuminance: 4_200.0,
+            bg_speed: 1.05,
+            planets: PLANETS_3,
+            style: ThemeStyle::CrystalGarden,
+        },
+        4 => Theme {
+            sky: 1,
+            ambient_color: Color::srgb(0.9, 0.58, 0.32),
+            ambient_brightness: 135.0,
+            sun_color: Color::srgb(1.0, 0.78, 0.42),
+            sun_illuminance: 42_000.0,
+            fill_color: Color::srgb(1.0, 0.28, 0.08),
+            fill_illuminance: 5_000.0,
+            bg_speed: 1.2,
+            planets: PLANETS_4,
+            style: ThemeStyle::SolarFoundry,
+        },
+        5 => Theme {
+            sky: 0,
+            ambient_color: Color::srgb(0.55, 0.82, 0.96),
+            ambient_brightness: 140.0,
+            sun_color: Color::srgb(0.86, 0.96, 1.0),
+            sun_illuminance: 36_000.0,
+            fill_color: Color::srgb(0.22, 0.62, 1.0),
+            fill_illuminance: 4_400.0,
+            bg_speed: 0.95,
+            planets: PLANETS_5,
+            style: ThemeStyle::IceSpires,
+        },
+        6 => Theme {
+            sky: 1,
+            ambient_color: Color::srgb(0.72, 0.52, 0.95),
+            ambient_brightness: 130.0,
+            sun_color: Color::srgb(0.96, 0.86, 1.0),
+            sun_illuminance: 37_000.0,
+            fill_color: Color::srgb(1.0, 0.25, 0.85),
+            fill_illuminance: 4_800.0,
+            bg_speed: 1.15,
+            planets: PLANETS_6,
+            style: ThemeStyle::PrismGates,
+        },
+        7 => Theme {
+            sky: 2,
+            ambient_color: Color::srgb(0.34, 0.42, 0.62),
+            ambient_brightness: 95.0,
+            sun_color: Color::srgb(0.82, 0.88, 1.0),
+            sun_illuminance: 32_000.0,
+            fill_color: Color::srgb(1.0, 0.16, 0.12),
+            fill_illuminance: 3_800.0,
+            bg_speed: 1.25,
+            planets: PLANETS_7,
+            style: ThemeStyle::Armada,
+        },
+        8 => Theme {
+            sky: 1,
+            ambient_color: Color::srgb(0.92, 0.76, 0.42),
+            ambient_brightness: 140.0,
+            sun_color: Color::srgb(1.0, 0.9, 0.66),
+            sun_illuminance: 40_000.0,
+            fill_color: Color::srgb(1.0, 0.52, 0.16),
+            fill_illuminance: 4_400.0,
+            bg_speed: 1.1,
+            planets: PLANETS_8,
+            style: ThemeStyle::GoldenRings,
+        },
+        _ => Theme {
+            sky: 2,
+            ambient_color: Color::srgb(0.62, 0.36, 0.58),
+            ambient_brightness: 110.0,
+            sun_color: Color::srgb(1.0, 0.78, 0.82),
+            sun_illuminance: 38_000.0,
+            fill_color: Color::srgb(1.0, 0.12, 0.5),
+            fill_illuminance: 5_000.0,
+            bg_speed: 1.3,
+            planets: PLANETS_9,
+            style: ThemeStyle::OmegaThrone,
         },
     }
 }
@@ -499,6 +737,37 @@ pub fn spawn_environment(
     spawn_theme_props(commands, assets, chapter, rt);
 }
 
+fn spawn_prop(
+    commands: &mut Commands,
+    _assets: &GameAssets,
+    mesh: &Handle<Mesh>,
+    mat: &Handle<StandardMaterial>,
+    tf: Transform,
+) {
+    commands.spawn((
+        Mesh3d(mesh.clone()),
+        MeshMaterial3d(mat.clone()),
+        tf,
+        ThemeProp,
+        SceneRoot,
+    ));
+}
+
+fn spawn_theme_light(commands: &mut Commands, color: Color, intensity: f32, pos: Vec3) {
+    commands.spawn((
+        PointLight {
+            color,
+            intensity,
+            range: 80.0,
+            shadow_maps_enabled: false,
+            ..default()
+        },
+        Transform::from_translation(pos),
+        ThemeProp,
+        SceneRoot,
+    ));
+}
+
 pub fn spawn_theme_props(commands: &mut Commands, assets: &GameAssets, chapter: usize, _rt: bool) {
     let th = theme(chapter);
     for spec in th.planets {
@@ -528,49 +797,495 @@ pub fn spawn_theme_props(commands: &mut Commands, assets: &GameAssets, chapter: 
         }
     }
 
-    if th.station {
-        // Mégastructure de la citadelle du vide
-        commands.spawn((
-            Mesh3d(assets.torus.clone()),
-            MeshMaterial3d(assets.station_mat.clone()),
-            Transform::from_xyz(-16.0, 6.0, -74.0)
-                .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2))
-                .with_scale(Vec3::new(50.0, 2.4, 50.0)),
-            ThemeProp,
-            SceneRoot,
-        ));
-        commands.spawn((
-            Mesh3d(assets.torus.clone()),
-            MeshMaterial3d(assets.boss_trim.clone()),
-            Transform::from_xyz(-16.0, 6.0, -73.0)
-                .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2))
-                .with_scale(Vec3::new(35.0, 1.0, 35.0)),
-            ThemeProp,
-            SceneRoot,
-        ));
-        // Tours / pylônes
-        let towers = [
-            (-28.0, -17.0, -62.0, 1.7, 12.0, 1.7),
-            (-22.0, 22.0, -66.0, 2.0, 9.0, 2.0),
-            (11.0, -21.0, -64.0, 1.8, 10.0, 1.8),
-            (26.0, 10.0, -68.0, 2.2, 13.0, 2.2),
-            (-42.0, 9.0, -72.0, 2.0, 15.0, 2.0),
-        ];
-        for (x, y, z, sx, sy, sz) in towers {
-            commands.spawn((
-                Mesh3d(assets.cube.clone()),
-                MeshMaterial3d(assets.station_mat.clone()),
-                Transform::from_xyz(x, y, z).with_scale(Vec3::new(sx, sy, sz)),
-                ThemeProp,
-                SceneRoot,
-            ));
-            commands.spawn((
-                Mesh3d(assets.cube.clone()),
-                MeshMaterial3d(assets.glow_green.clone()),
-                Transform::from_xyz(x, y, z + 1.5).with_scale(Vec3::new(sx * 0.25, sy * 0.8, 0.12)),
-                ThemeProp,
-                SceneRoot,
-            ));
+    match th.style {
+        ThemeStyle::Open => {}
+        ThemeStyle::Citadel => {
+            spawn_prop(
+                commands,
+                assets,
+                &assets.torus,
+                &assets.station_mat,
+                Transform::from_xyz(-16.0, 6.0, -74.0)
+                    .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2))
+                    .with_scale(Vec3::new(50.0, 2.4, 50.0)),
+            );
+            spawn_prop(
+                commands,
+                assets,
+                &assets.torus,
+                &assets.boss_trim,
+                Transform::from_xyz(-16.0, 6.0, -73.0)
+                    .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2))
+                    .with_scale(Vec3::new(35.0, 1.0, 35.0)),
+            );
+            let towers = [
+                (-28.0, -17.0, -62.0, 1.7, 12.0, 1.7),
+                (-22.0, 22.0, -66.0, 2.0, 9.0, 2.0),
+                (11.0, -21.0, -64.0, 1.8, 10.0, 1.8),
+                (26.0, 10.0, -68.0, 2.2, 13.0, 2.2),
+                (-42.0, 9.0, -72.0, 2.0, 15.0, 2.0),
+            ];
+            for (x, y, z, sx, sy, sz) in towers {
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.station_mat,
+                    Transform::from_xyz(x, y, z).with_scale(Vec3::new(sx, sy, sz)),
+                );
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.glow_green,
+                    Transform::from_xyz(x, y, z + 1.5).with_scale(Vec3::new(
+                        sx * 0.25,
+                        sy * 0.8,
+                        0.12,
+                    )),
+                );
+            }
+        }
+        ThemeStyle::CrystalGarden => {
+            let crystals = [
+                (-40.0, -14.0, -58.0, 2.2, 15.0, 0.2),
+                (-34.0, 18.0, -66.0, 1.8, 11.0, -0.35),
+                (38.0, -17.0, -62.0, 2.4, 16.0, -0.15),
+                (30.0, 21.0, -72.0, 1.6, 10.0, 0.3),
+                (-10.0, -22.0, -74.0, 2.0, 12.0, 0.1),
+                (12.0, 24.0, -70.0, 1.9, 13.0, -0.2),
+            ];
+            for (x, y, z, sx, sy, rz) in crystals {
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cone,
+                    &assets.boss_mats[0],
+                    Transform::from_xyz(x, y, z)
+                        .with_rotation(Quat::from_rotation_z(rz))
+                        .with_scale(Vec3::new(sx, sy, sx)),
+                );
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.sphere_lo,
+                    &assets.glow_green,
+                    Transform::from_xyz(x - rz * y * 0.3, y + sy * 0.45, z)
+                        .with_scale(Vec3::splat(1.1)),
+                );
+            }
+            for i in 0..14 {
+                let a = i as f32 * 2.399;
+                let r = 22.0 + (i % 4) as f32 * 5.0;
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.ico1,
+                    &assets.glow_green,
+                    Transform::from_xyz(
+                        a.cos() * r,
+                        a.sin() * r * 0.55,
+                        -48.0 - (i % 3) as f32 * 7.0,
+                    )
+                    .with_rotation(Quat::from_euler(EulerRot::XYZ, a, a * 0.7, 0.0))
+                    .with_scale(Vec3::splat(0.6 + (i % 3) as f32 * 0.25)),
+                );
+            }
+            spawn_theme_light(
+                commands,
+                Color::srgb(0.2, 1.0, 0.55),
+                48_000.0,
+                Vec3::new(-20.0, 8.0, -42.0),
+            );
+        }
+        ThemeStyle::SolarFoundry => {
+            spawn_prop(
+                commands,
+                assets,
+                &assets.torus,
+                &assets.boss_trim,
+                Transform::from_xyz(26.0, -10.0, -77.0)
+                    .with_rotation(Quat::from_rotation_x(1.25) * Quat::from_rotation_z(0.2))
+                    .with_scale(Vec3::new(80.0, 1.6, 80.0)),
+            );
+            spawn_prop(
+                commands,
+                assets,
+                &assets.torus,
+                &assets.glow_orange,
+                Transform::from_xyz(26.0, -10.0, -75.0)
+                    .with_rotation(Quat::from_rotation_x(1.1) * Quat::from_rotation_z(-0.25))
+                    .with_scale(Vec3::new(64.0, 0.7, 64.0)),
+            );
+            let platforms = [
+                (-38.0, -14.0, -56.0, 8.0, 1.4, 4.0),
+                (-32.0, 17.0, -66.0, 6.0, 1.2, 3.0),
+                (34.0, 18.0, -68.0, 7.0, 1.3, 3.5),
+                (8.0, -23.0, -60.0, 5.0, 1.0, 2.6),
+            ];
+            for (x, y, z, sx, sy, sz) in platforms {
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.boss_mats[1],
+                    Transform::from_xyz(x, y, z).with_scale(Vec3::new(sx, sy, sz)),
+                );
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.glow_orange,
+                    Transform::from_xyz(x, y + sy * 0.7, z).with_scale(Vec3::new(
+                        sx * 0.78,
+                        0.16,
+                        sz * 0.3,
+                    )),
+                );
+            }
+            for i in 0..10 {
+                let a = i as f32 * 0.63;
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.glow_gold,
+                    Transform::from_xyz(
+                        a.cos() * 30.0,
+                        -18.0 + (i % 5) as f32 * 9.0,
+                        -52.0 - (i % 3) as f32 * 6.0,
+                    )
+                    .with_rotation(Quat::from_rotation_z(a))
+                    .with_scale(Vec3::new(0.5, 1.4, 0.5)),
+                );
+            }
+            spawn_theme_light(
+                commands,
+                Color::srgb(1.0, 0.45, 0.12),
+                52_000.0,
+                Vec3::new(15.0, -5.0, -45.0),
+            );
+        }
+        ThemeStyle::IceSpires => {
+            let spires = [
+                (-42.0, -12.0, -56.0, 2.8, 22.0),
+                (-36.0, 14.0, -64.0, 2.2, 16.0),
+                (40.0, -16.0, -58.0, 3.0, 24.0),
+                (33.0, 19.0, -68.0, 2.4, 18.0),
+                (-14.0, -24.0, -74.0, 2.4, 20.0),
+                (16.0, 25.0, -72.0, 2.6, 19.0),
+            ];
+            for (x, y, z, sx, sy) in spires {
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cylinder,
+                    &assets.planet_mats[8],
+                    Transform::from_xyz(x, y, z).with_scale(Vec3::new(sx, sy, sx)),
+                );
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cone,
+                    &assets.glow_cyan,
+                    Transform::from_xyz(x, y + sy * 0.48, z).with_scale(Vec3::new(
+                        sx * 0.9,
+                        sy * 0.28,
+                        sx * 0.9,
+                    )),
+                );
+            }
+            for i in 0..16 {
+                let a = i as f32 * 1.9;
+                let r = 18.0 + (i % 4) as f32 * 6.0;
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.ico,
+                    &assets.glow_white,
+                    Transform::from_xyz(
+                        a.cos() * r,
+                        a.sin() * r * 0.5,
+                        -44.0 - (i % 3) as f32 * 8.0,
+                    )
+                    .with_rotation(Quat::from_euler(EulerRot::XYZ, a, a * 0.6, a * 1.4))
+                    .with_scale(Vec3::splat(0.5 + (i % 3) as f32 * 0.3)),
+                );
+            }
+            spawn_theme_light(
+                commands,
+                Color::srgb(0.42, 0.82, 1.0),
+                50_000.0,
+                Vec3::new(-5.0, 5.0, -42.0),
+            );
+        }
+        ThemeStyle::PrismGates => {
+            let gates = [
+                (-36.0, 7.0, -62.0, 15.0, &assets.glow_magenta),
+                (36.0, 8.0, -66.0, 17.0, &assets.glow_cyan),
+                (0.0, 24.0, -82.0, 13.0, &assets.glow_gold),
+            ];
+            for (x, y, z, scale, mat) in gates {
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.torus,
+                    mat,
+                    Transform::from_xyz(x, y, z)
+                        .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2))
+                        .with_scale(Vec3::new(scale, 0.55, scale)),
+                );
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.torus,
+                    &assets.boss_mats[3],
+                    Transform::from_xyz(x, y, z - 1.0)
+                        .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2))
+                        .with_scale(Vec3::new(scale * 0.72, 1.2, scale * 0.72)),
+                );
+            }
+            for i in 0..14 {
+                let a = i as f32 * 0.9;
+                let x = -34.0 + (i % 5) as f32 * 17.0;
+                let y = -16.0 + (i % 3) as f32 * 15.0;
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.ico,
+                    if i % 3 == 0 {
+                        &assets.glow_magenta
+                    } else if i % 3 == 1 {
+                        &assets.glow_cyan
+                    } else {
+                        &assets.glow_gold
+                    },
+                    Transform::from_xyz(x, y, -48.0 - (i % 4) as f32 * 6.0)
+                        .with_rotation(Quat::from_euler(EulerRot::XYZ, a, a * 1.3, a * 0.7))
+                        .with_scale(Vec3::new(1.2, 1.7, 1.2)),
+                );
+            }
+            spawn_theme_light(
+                commands,
+                Color::srgb(1.0, 0.22, 0.86),
+                50_000.0,
+                Vec3::new(-22.0, 5.0, -44.0),
+            );
+            spawn_theme_light(
+                commands,
+                Color::srgb(0.3, 0.75, 1.0),
+                42_000.0,
+                Vec3::new(24.0, 4.0, -44.0),
+            );
+        }
+        ThemeStyle::Armada => {
+            let ships = [
+                (-40.0, 15.0, -60.0, 9.0, 1.6, 2.6),
+                (-28.0, -16.0, -68.0, 11.0, 1.8, 3.0),
+                (38.0, 18.0, -70.0, 10.0, 1.8, 3.0),
+                (28.0, -14.0, -62.0, 8.0, 1.4, 2.4),
+                (-6.0, 25.0, -78.0, 12.0, 2.0, 3.4),
+                (12.0, -25.0, -76.0, 10.0, 1.8, 3.0),
+            ];
+            for (i, (x, y, z, sx, sy, sz)) in ships.into_iter().enumerate() {
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.boss_mats[4],
+                    Transform::from_xyz(x, y, z)
+                        .with_rotation(Quat::from_rotation_z(if i % 2 == 0 { 0.08 } else { -0.1 }))
+                        .with_scale(Vec3::new(sx, sy, sz)),
+                );
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cone,
+                    &assets.boss_mats[4],
+                    Transform::from_xyz(x - sx * 0.55, y, z)
+                        .with_rotation(Quat::from_rotation_z(std::f32::consts::FRAC_PI_2))
+                        .with_scale(Vec3::new(sy * 1.4, sx * 0.45, sy * 1.4)),
+                );
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.sphere_lo,
+                    &assets.glow_red,
+                    Transform::from_xyz(x + sx * 0.52, y, z).with_scale(Vec3::splat(0.9)),
+                );
+            }
+            for i in 0..18 {
+                let x = -44.0 + (i % 6) as f32 * 17.0;
+                let y = -22.0 + (i % 4) as f32 * 14.0;
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.glow_red,
+                    Transform::from_xyz(x, y, -44.0 - (i % 3) as f32 * 7.0)
+                        .with_scale(Vec3::new(0.35, 0.35, 2.2)),
+                );
+            }
+            spawn_theme_light(
+                commands,
+                Color::srgb(1.0, 0.16, 0.12),
+                52_000.0,
+                Vec3::new(8.0, 12.0, -44.0),
+            );
+        }
+        ThemeStyle::GoldenRings => {
+            spawn_prop(
+                commands,
+                assets,
+                &assets.torus,
+                &assets.boss_mats[5],
+                Transform::from_xyz(-30.0, 9.0, -75.0)
+                    .with_rotation(Quat::from_rotation_x(1.22) * Quat::from_rotation_z(0.22))
+                    .with_scale(Vec3::new(68.0, 1.2, 68.0)),
+            );
+            spawn_prop(
+                commands,
+                assets,
+                &assets.torus,
+                &assets.glow_gold,
+                Transform::from_xyz(-30.0, 9.0, -73.0)
+                    .with_rotation(Quat::from_rotation_x(1.05) * Quat::from_rotation_z(-0.28))
+                    .with_scale(Vec3::new(84.0, 0.5, 84.0)),
+            );
+            let spires = [
+                (-40.0, -15.0, -58.0, 1.4, 15.0),
+                (-34.0, 20.0, -68.0, 1.2, 11.0),
+                (38.0, -18.0, -62.0, 1.5, 16.0),
+                (32.0, 22.0, -72.0, 1.3, 12.0),
+            ];
+            for (x, y, z, sx, sy) in spires {
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.boss_mats[5],
+                    Transform::from_xyz(x, y, z).with_scale(Vec3::new(sx, sy, sx)),
+                );
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.glow_gold,
+                    Transform::from_xyz(x, y, z + 1.2).with_scale(Vec3::new(
+                        sx * 0.35,
+                        sy * 0.8,
+                        0.2,
+                    )),
+                );
+            }
+            for i in 0..12 {
+                let a = i as f32 * 0.52;
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.sphere_lo,
+                    &assets.glow_white,
+                    Transform::from_xyz(-30.0 + a.cos() * 36.0, 9.0 + a.sin() * 24.0, -60.0)
+                        .with_scale(Vec3::splat(0.8)),
+                );
+            }
+            spawn_theme_light(
+                commands,
+                Color::srgb(1.0, 0.78, 0.3),
+                56_000.0,
+                Vec3::new(-20.0, 8.0, -42.0),
+            );
+        }
+        ThemeStyle::OmegaThrone => {
+            spawn_prop(
+                commands,
+                assets,
+                &assets.torus,
+                &assets.boss_mats[6],
+                Transform::from_xyz(0.0, 6.0, -74.0)
+                    .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2))
+                    .with_scale(Vec3::new(58.0, 2.0, 58.0)),
+            );
+            spawn_prop(
+                commands,
+                assets,
+                &assets.torus,
+                &assets.glow_magenta,
+                Transform::from_xyz(0.0, 6.0, -72.0)
+                    .with_rotation(Quat::from_rotation_x(std::f32::consts::FRAC_PI_2))
+                    .with_scale(Vec3::new(42.0, 0.8, 42.0)),
+            );
+            spawn_prop(
+                commands,
+                assets,
+                &assets.torus,
+                &assets.boss_trim,
+                Transform::from_xyz(0.0, 6.0, -73.0)
+                    .with_rotation(
+                        Quat::from_rotation_x(std::f32::consts::FRAC_PI_2)
+                            * Quat::from_rotation_z(0.3),
+                    )
+                    .with_scale(Vec3::new(30.0, 0.5, 30.0)),
+            );
+            let obelisks = [
+                (-34.0, -18.0, -58.0, 2.0, 17.0),
+                (-24.0, 24.0, -68.0, 1.8, 13.0),
+                (34.0, -19.0, -60.0, 2.2, 18.0),
+                (26.0, 23.0, -70.0, 1.8, 14.0),
+                (0.0, -26.0, -66.0, 2.4, 16.0),
+            ];
+            for (x, y, z, sx, sy) in obelisks {
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.boss_mats[4],
+                    Transform::from_xyz(x, y, z).with_scale(Vec3::new(sx, sy, sx)),
+                );
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.glow_red,
+                    Transform::from_xyz(x, y, z + 1.2).with_scale(Vec3::new(
+                        sx * 0.3,
+                        sy * 0.82,
+                        0.18,
+                    )),
+                );
+            }
+            for (x, y, z, sx, sy, sz) in [
+                (-44.0, 0.0, -52.0, 9.0, 1.2, 3.0),
+                (44.0, 0.0, -52.0, 9.0, 1.2, 3.0),
+                (0.0, 38.0, -64.0, 12.0, 1.0, 3.0),
+            ] {
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.boss_mats[4],
+                    Transform::from_xyz(x, y, z).with_scale(Vec3::new(sx, sy, sz)),
+                );
+                spawn_prop(
+                    commands,
+                    assets,
+                    &assets.cube,
+                    &assets.glow_magenta,
+                    Transform::from_xyz(x, y, z + 1.2).with_scale(Vec3::new(sx * 0.8, 0.16, 0.2)),
+                );
+            }
+            spawn_theme_light(
+                commands,
+                Color::srgb(1.0, 0.12, 0.45),
+                56_000.0,
+                Vec3::new(-15.0, 6.0, -42.0),
+            );
+            spawn_theme_light(
+                commands,
+                Color::srgb(0.25, 0.65, 1.0),
+                42_000.0,
+                Vec3::new(18.0, 10.0, -42.0),
+            );
         }
     }
 }

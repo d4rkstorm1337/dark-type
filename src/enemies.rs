@@ -24,12 +24,12 @@ pub enum EnemyKind {
 impl EnemyKind {
     pub fn base_hp(self) -> f32 {
         match self {
-            Self::Drone => 65.0,
-            Self::Interceptor => 90.0,
-            Self::Gunner => 250.0,
-            Self::Bomber => 680.0,
-            Self::Splitter => 220.0,
-            Self::Asteroid => 160.0,
+            Self::Drone => 28.0,
+            Self::Interceptor => 38.0,
+            Self::Gunner => 95.0,
+            Self::Bomber => 230.0,
+            Self::Splitter => 90.0,
+            Self::Asteroid => 55.0,
         }
     }
     pub fn radius(self) -> f32 {
@@ -54,21 +54,21 @@ impl EnemyKind {
     }
     pub fn drop_chance(self) -> f32 {
         match self {
-            Self::Drone => 0.07,
-            Self::Interceptor => 0.08,
-            Self::Gunner => 0.15,
+            Self::Drone => 0.12,
+            Self::Interceptor => 0.14,
+            Self::Gunner => 0.24,
             Self::Bomber => 1.0,
-            Self::Splitter => 0.22,
-            Self::Asteroid => 0.03,
+            Self::Splitter => 0.34,
+            Self::Asteroid => 0.07,
         }
     }
     pub fn fire_interval(self) -> f32 {
         match self {
-            Self::Drone => 2.3,
-            Self::Interceptor => 1.9,
-            Self::Gunner => 1.7,
-            Self::Bomber => 2.4,
-            Self::Splitter => 2.9,
+            Self::Drone => 2.6,
+            Self::Interceptor => 2.2,
+            Self::Gunner => 2.0,
+            Self::Bomber => 2.7,
+            Self::Splitter => 3.3,
             Self::Asteroid => 0.0,
         }
     }
@@ -129,7 +129,7 @@ pub fn spawn_enemy(
     chapter: usize,
     weak: bool,
 ) -> Entity {
-    let scale_hp = (1.0 + chapter as f32 * 0.38) * if weak { 0.02 } else { 1.0 };
+    let scale_hp = (1.0 + chapter as f32 * 0.10) * if weak { 0.02 } else { 1.0 };
     let hp = kind.base_hp() * scale_hp;
     let tf = if kind == EnemyKind::Asteroid {
         let s = rng.range(0.75, 1.55);
@@ -203,9 +203,9 @@ pub fn spawn_enemy_shot(
         a,
         BulletSpawn {
             pos,
-            vel,
+            vel: vel * 0.82,
             damage: 1.0,
-            radius,
+            radius: radius * 0.88,
             mat,
             visual,
             hostile: true,
@@ -330,7 +330,7 @@ pub fn update_enemies(
                 let ch = chapter as f32;
                 match e.kind {
                     EnemyKind::Drone => {
-                        let vel = dir * (8.5 + ch * 0.55);
+                        let vel = dir * (7.4 + ch * 0.26);
                         spawn_enemy_shot(
                             &mut commands,
                             &assets,
@@ -345,7 +345,7 @@ pub fn update_enemies(
                     EnemyKind::Interceptor => {
                         let ang = 0.14;
                         for s in [-1.0f32, 1.0] {
-                            let v = Quat::from_rotation_z(ang * s) * dir * (9.8 + ch * 0.6);
+                            let v = Quat::from_rotation_z(ang * s) * dir * (8.4 + ch * 0.30);
                             spawn_enemy_shot(
                                 &mut commands,
                                 &assets,
@@ -360,7 +360,7 @@ pub fn update_enemies(
                     }
                     EnemyKind::Gunner => {
                         for s in [-1.0f32, 0.0, 1.0] {
-                            let v = Quat::from_rotation_z(0.16 * s) * dir * (10.2 + ch * 0.6);
+                            let v = Quat::from_rotation_z(0.16 * s) * dir * (8.8 + ch * 0.30);
                             spawn_enemy_shot(
                                 &mut commands,
                                 &assets,
@@ -377,7 +377,7 @@ pub fn update_enemies(
                         for i in 0..5 {
                             let a = -0.42 + 0.84 * i as f32 / 4.0;
                             let base = if dir.x > 0.0 { dir } else { Vec3::NEG_X };
-                            let v = Quat::from_rotation_z(a) * base * (6.2 + ch * 0.4);
+                            let v = Quat::from_rotation_z(a) * base * (5.4 + ch * 0.22);
                             spawn_enemy_shot(
                                 &mut commands,
                                 &assets,
@@ -440,7 +440,18 @@ pub struct Boss {
     pub death_flash: f32,
 }
 
-pub const BOSS_NAMES: [&str; 3] = ["GOLIATH CRUISER", "HYDRA SENTINEL", "NOVA TYRANT"];
+pub const BOSS_NAMES: [&str; 10] = [
+    "GOLIATH CRUISER",
+    "HYDRA SENTINEL",
+    "NOVA TYRANT",
+    "VERDANT LEVIATHAN",
+    "HELIOS FORGE",
+    "FROST SERAPH",
+    "PRISM ARCHON",
+    "OBSIDIAN WARLORD",
+    "AURELIA COLOSSUS",
+    "OMEGA OVERLORD",
+];
 
 pub fn spawn_boss(
     commands: &mut Commands,
@@ -449,9 +460,12 @@ pub fn spawn_boss(
     stage: usize,
     weak: bool,
 ) -> Entity {
-    let stage = stage.min(2);
+    let stage = stage.min(9);
     let root = spawn_boss_visual(commands, assets, rt, stage);
-    let hp = [3600.0, 5000.0, 6600.0][stage] * if weak { 0.02 } else { 1.0 };
+    let hp = [
+        1200.0, 1400.0, 1550.0, 1650.0, 1800.0, 1950.0, 2100.0, 2250.0, 2400.0, 2700.0,
+    ][stage]
+        * if weak { 0.02 } else { 1.0 };
     commands.entity(root).insert((
         Boss {
             stage,
@@ -668,7 +682,7 @@ pub fn update_boss(
     let mat_org = assets.glow_orange.clone();
     let mat_red = assets.glow_red.clone();
     let mat_green = assets.glow_green.clone();
-    let spd_base = 1.0 + (boss.phase as f32 - 1.0) * 0.12;
+    let spd_base = 0.82 + (boss.phase as f32 - 1.0) * 0.09;
     let stage = boss.stage;
     let phase = boss.phase;
 
@@ -1234,83 +1248,314 @@ pub fn update_boss(
                 boss.attack_cd = 1.6;
             }
         },
-        _ => match c % 4 {
-            0 => {
-                boss.burst_left = 36;
-                boss.burst_cd = 0.0;
-                boss.burst_interval = 0.074;
-                boss.burst_arms = 6;
-                boss.burst_twist = 0.28;
-                boss.burst_speed = 9.2;
-                boss.burst_mode = 0;
-                boss.attack_cd = 3.0;
+        _ => {
+            let tier = stage.min(9) as u32;
+            let style = (stage + phase as usize) % 4;
+            match style {
+                0 => match c % 4 {
+                    0 => {
+                        emit_ring(
+                            &mut commands,
+                            &assets,
+                            center,
+                            14 + tier,
+                            4.8 + tier as f32 * 0.08,
+                            boss.ring_offset,
+                            0.30,
+                            if tier % 2 == 0 {
+                                mat_mag.clone()
+                            } else {
+                                mat_org.clone()
+                            },
+                        );
+                        boss.attack_cd = 1.65;
+                    }
+                    1 => {
+                        emit_aimed(
+                            &mut commands,
+                            &assets,
+                            center,
+                            player_pos,
+                            5 + tier / 2,
+                            0.55,
+                            8.2 + tier as f32 * 0.12,
+                            0.27,
+                            mat_org.clone(),
+                            BulletVisual::EnemyOrb,
+                        );
+                        boss.attack_cd = 1.25;
+                    }
+                    2 => {
+                        emit_wall(
+                            &mut commands,
+                            &assets,
+                            15.5,
+                            player_pos.y,
+                            2.5,
+                            6.4,
+                            1.2,
+                            0.29,
+                            mat_mag.clone(),
+                        );
+                        boss.attack_cd = 1.55;
+                    }
+                    _ => {
+                        emit_homing_orbs(
+                            &mut commands,
+                            &assets,
+                            center,
+                            2 + tier / 4,
+                            5.2,
+                            mat_red.clone(),
+                        );
+                        emit_ring(
+                            &mut commands,
+                            &assets,
+                            center,
+                            12 + tier / 2,
+                            5.2,
+                            -boss.ring_offset,
+                            0.29,
+                            mat_green.clone(),
+                        );
+                        boss.attack_cd = 1.6;
+                    }
+                },
+                1 => match c % 4 {
+                    0 => {
+                        boss.burst_left = 14 + tier;
+                        boss.burst_cd = 0.0;
+                        boss.burst_interval = 0.105;
+                        boss.burst_arms = 2 + (tier % 3);
+                        boss.burst_twist = 0.24;
+                        boss.burst_speed = 7.0 + tier as f32 * 0.12;
+                        boss.burst_mode = 0;
+                        boss.attack_cd = 2.4;
+                    }
+                    1 => {
+                        emit_wall(
+                            &mut commands,
+                            &assets,
+                            15.5,
+                            player_pos.y,
+                            2.3,
+                            6.6,
+                            1.15,
+                            0.29,
+                            mat_org.clone(),
+                        );
+                        emit_aimed(
+                            &mut commands,
+                            &assets,
+                            center,
+                            player_pos,
+                            3,
+                            0.22,
+                            9.6 + tier as f32 * 0.1,
+                            0.24,
+                            mat_red.clone(),
+                            BulletVisual::EnemyLance,
+                        );
+                        boss.attack_cd = 1.55;
+                    }
+                    2 => {
+                        emit_ring(
+                            &mut commands,
+                            &assets,
+                            center,
+                            16 + tier / 2,
+                            5.4,
+                            boss.ring_offset,
+                            0.30,
+                            mat_mag.clone(),
+                        );
+                        emit_aimed(
+                            &mut commands,
+                            &assets,
+                            center,
+                            player_pos,
+                            5,
+                            0.5,
+                            8.6 + tier as f32 * 0.1,
+                            0.27,
+                            mat_org.clone(),
+                            BulletVisual::EnemyOrb,
+                        );
+                        boss.attack_cd = 1.5;
+                    }
+                    _ => {
+                        emit_homing_orbs(&mut commands, &assets, center, 2, 5.4, mat_green.clone());
+                        boss.attack_cd = 1.35;
+                    }
+                },
+                2 => match c % 4 {
+                    0 => {
+                        emit_aimed(
+                            &mut commands,
+                            &assets,
+                            center,
+                            player_pos,
+                            7,
+                            0.8,
+                            8.8 + tier as f32 * 0.1,
+                            0.27,
+                            mat_mag.clone(),
+                            BulletVisual::EnemyOrb,
+                        );
+                        boss.attack_cd = 1.3;
+                    }
+                    1 => {
+                        emit_wall(
+                            &mut commands,
+                            &assets,
+                            16.0,
+                            player_pos.y,
+                            2.4,
+                            6.5,
+                            1.2,
+                            0.29,
+                            mat_mag.clone(),
+                        );
+                        emit_wall(
+                            &mut commands,
+                            &assets,
+                            13.2,
+                            -player_pos.y * 0.6,
+                            2.7,
+                            6.0,
+                            1.25,
+                            0.29,
+                            mat_org.clone(),
+                        );
+                        boss.attack_cd = 1.6;
+                    }
+                    2 => {
+                        emit_ring(
+                            &mut commands,
+                            &assets,
+                            center,
+                            18 + tier / 2,
+                            5.5,
+                            boss.ring_offset,
+                            0.29,
+                            mat_red.clone(),
+                        );
+                        emit_homing_orbs(
+                            &mut commands,
+                            &assets,
+                            center,
+                            2 + tier / 5,
+                            5.3,
+                            mat_green.clone(),
+                        );
+                        boss.attack_cd = 1.55;
+                    }
+                    _ => {
+                        emit_aimed(
+                            &mut commands,
+                            &assets,
+                            center,
+                            player_pos,
+                            3,
+                            0.16,
+                            10.2 + tier as f32 * 0.1,
+                            0.23,
+                            mat_red.clone(),
+                            BulletVisual::EnemyLance,
+                        );
+                        emit_ring(
+                            &mut commands,
+                            &assets,
+                            center,
+                            14 + tier / 2,
+                            5.2,
+                            -boss.ring_offset,
+                            0.29,
+                            mat_org.clone(),
+                        );
+                        boss.attack_cd = 1.45;
+                    }
+                },
+                _ => match c % 4 {
+                    0 => {
+                        boss.burst_left = 18 + tier / 2;
+                        boss.burst_cd = 0.0;
+                        boss.burst_interval = 0.10;
+                        boss.burst_arms = 3;
+                        boss.burst_twist = 0.25;
+                        boss.burst_speed = 7.4 + tier as f32 * 0.1;
+                        boss.burst_mode = if tier % 3 == 0 { 1 } else { 0 };
+                        boss.attack_cd = 2.5;
+                    }
+                    1 => {
+                        emit_ring(
+                            &mut commands,
+                            &assets,
+                            center,
+                            20 + tier / 2,
+                            5.4,
+                            boss.ring_offset,
+                            0.29,
+                            mat_green.clone(),
+                        );
+                        emit_aimed(
+                            &mut commands,
+                            &assets,
+                            center,
+                            player_pos,
+                            5,
+                            0.55,
+                            9.0 + tier as f32 * 0.1,
+                            0.26,
+                            mat_org.clone(),
+                            BulletVisual::EnemyOrb,
+                        );
+                        boss.attack_cd = 1.55;
+                    }
+                    2 => {
+                        emit_wall(
+                            &mut commands,
+                            &assets,
+                            15.5,
+                            player_pos.y,
+                            2.4,
+                            6.8,
+                            1.15,
+                            0.29,
+                            mat_mag.clone(),
+                        );
+                        emit_homing_orbs(&mut commands, &assets, center, 3, 5.4, mat_red.clone());
+                        boss.attack_cd = 1.6;
+                    }
+                    _ => {
+                        emit_aimed(
+                            &mut commands,
+                            &assets,
+                            center,
+                            player_pos,
+                            3,
+                            0.18,
+                            10.4 + tier as f32 * 0.1,
+                            0.24,
+                            mat_red.clone(),
+                            BulletVisual::EnemyLance,
+                        );
+                        emit_wall(
+                            &mut commands,
+                            &assets,
+                            14.0,
+                            -player_pos.y * 0.5,
+                            2.6,
+                            6.4,
+                            1.2,
+                            0.29,
+                            mat_org.clone(),
+                        );
+                        boss.attack_cd = 1.5;
+                    }
+                },
             }
-            1 => {
-                emit_wall(
-                    &mut commands,
-                    &assets,
-                    16.0,
-                    player_pos.y,
-                    1.8,
-                    8.2,
-                    0.92,
-                    0.28,
-                    mat_mag.clone(),
-                );
-                emit_wall(
-                    &mut commands,
-                    &assets,
-                    14.0,
-                    -player_pos.y * 0.5,
-                    2.2,
-                    7.8,
-                    0.98,
-                    0.28,
-                    mat_red.clone(),
-                );
-                boss.attack_cd = 1.45;
-            }
-            2 => {
-                emit_ring(
-                    &mut commands,
-                    &assets,
-                    center,
-                    32,
-                    7.2,
-                    boss.ring_offset,
-                    0.28,
-                    mat_org.clone(),
-                );
-                emit_aimed(
-                    &mut commands,
-                    &assets,
-                    center,
-                    player_pos,
-                    3,
-                    0.12,
-                    14.0,
-                    0.22,
-                    mat_red.clone(),
-                    BulletVisual::EnemyLance,
-                );
-                boss.attack_cd = 1.35;
-            }
-            _ => {
-                emit_homing_orbs(&mut commands, &assets, center, 5, 6.6, mat_green.clone());
-                emit_wall(
-                    &mut commands,
-                    &assets,
-                    15.0,
-                    player_pos.y,
-                    2.0,
-                    8.0,
-                    0.95,
-                    0.28,
-                    mat_mag.clone(),
-                );
-                boss.attack_cd = 1.6;
-            }
-        },
+        }
     }
 }
 

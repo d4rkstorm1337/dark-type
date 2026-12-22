@@ -117,7 +117,7 @@ pub fn update_music(
             if matches!(run.phase, ChapterPhase::Boss) {
                 TrackId::Boss
             } else {
-                TrackId::Chapter(run.chapter.min(2))
+                TrackId::Chapter(run.chapter % 3)
             }
         }
     };

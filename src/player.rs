@@ -63,7 +63,7 @@ pub fn spawn_player(
             id: id as u8,
             vel: Vec3::ZERO,
             fire_cd: 0.0,
-            invuln: 2.2,
+            invuln: 3.0,
             bank: 0.0,
             age: 0.0,
             trail_cd: 0.0,

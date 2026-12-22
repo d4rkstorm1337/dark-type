@@ -289,10 +289,10 @@ pub fn friendly_bullet_impacts(
                     PickupKind::Weapon(WeaponKind::ALL[idx]),
                 );
             }
-            // Bonus énergie : régénère +5 de coque, plus fréquent quand la coque est entamée
+            // Bonus énergie : régénère +8 de coque, plus fréquent quand la coque est entamée
             let any_hurt = (0..run.player_count)
                 .any(|i| !run.players[i].out && run.players[i].hull < run.players[i].max_hull);
-            if any_hurt && (kind == EnemyKind::Splitter || run.kills % 4 == 0 || rng.f32() < 0.10) {
+            if any_hurt && (kind == EnemyKind::Splitter || run.kills % 3 == 0 || rng.f32() < 0.18) {
                 spawn_pickup(
                     &mut commands,
                     &assets,
@@ -301,9 +301,9 @@ pub fn friendly_bullet_impacts(
                     pos + Vec3::new(0.0, 0.35, 0.0),
                     PickupKind::Energy,
                 );
-            } else if rng.f32() < 0.025 {
+            } else if rng.f32() < 0.04 {
                 let any_low_life =
-                    (0..run.player_count).any(|i| !run.players[i].out && run.players[i].lives < 5);
+                    (0..run.player_count).any(|i| !run.players[i].out && run.players[i].lives < 9);
                 if any_low_life {
                     spawn_pickup(
                         &mut commands,
@@ -416,7 +416,7 @@ fn apply_player_hit(
             }
             ptf.translation = player_start_pos(pid, run.player_count);
             player.vel = Vec3::ZERO;
-            player.invuln = 2.8;
+            player.invuln = 3.5;
             player.bank = 0.0;
             clear.0 = true;
             audio.play(commands, &audio.player_death, 0.45);
@@ -432,7 +432,7 @@ fn apply_player_hit(
             notice.show(txt, Color::srgb(1.0, 0.55, 0.25), 1.8);
         }
     } else {
-        player.invuln = 0.32;
+        player.invuln = 0.75;
         shake.add(0.28);
         flash.trigger(Color::srgba(1.0, 0.15, 0.12, 0.28), 0.25);
         audio.play(commands, &audio.player_hit, 0.42);

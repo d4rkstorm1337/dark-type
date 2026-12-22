@@ -20,7 +20,7 @@ pub enum GameState {
 // Chapitres
 // ---------------------------------------------------------------------------
 
-pub const CHAPTER_COUNT: usize = 3;
+pub const CHAPTER_COUNT: usize = 10;
 
 pub struct ChapterInfo {
     pub name: &'static str,
@@ -43,6 +43,41 @@ pub const CHAPTERS: [ChapterInfo; CHAPTER_COUNT] = [
         name: "VOID CITADEL",
         subtitle: "Citadelle du vide - forteresse Nova",
         boss_name: "NOVA TYRANT",
+    },
+    ChapterInfo {
+        name: "EMERALD NEBULA",
+        subtitle: "Nébuleuse émeraude - vestiges xéno",
+        boss_name: "VERDANT LEVIATHAN",
+    },
+    ChapterInfo {
+        name: "SOLAR FOUNDRY",
+        subtitle: "Fonderie solaire - cœur de forge",
+        boss_name: "HELIOS FORGE",
+    },
+    ChapterInfo {
+        name: "CRYONIC ABYSS",
+        subtitle: "Abysse cryogénique - serment de glace",
+        boss_name: "FROST SERAPH",
+    },
+    ChapterInfo {
+        name: "AMETHYST RIFT",
+        subtitle: "Faille améthyste - tempête prismatique",
+        boss_name: "PRISM ARCHON",
+    },
+    ChapterInfo {
+        name: "OBSIDIAN FLEET",
+        subtitle: "Flotte obsidienne - rempart noir",
+        boss_name: "OBSIDIAN WARLORD",
+    },
+    ChapterInfo {
+        name: "GOLDEN SPIRAL",
+        subtitle: "Spirale dorée - portail stellaire",
+        boss_name: "AURELIA COLOSSUS",
+    },
+    ChapterInfo {
+        name: "OMEGA THRONE",
+        subtitle: "Trône oméga - origine du vide",
+        boss_name: "OMEGA OVERLORD",
     },
 ];
 
@@ -329,7 +364,7 @@ impl WeaponState {}
 // Etat d'une partie
 // ---------------------------------------------------------------------------
 
-pub const HULL_MAX: f32 = 15.0;
+pub const HULL_MAX: f32 = 20.0;
 
 #[derive(Clone, Copy, Debug)]
 pub struct PlayerRun {
@@ -348,7 +383,7 @@ impl Default for PlayerRun {
 impl PlayerRun {
     pub fn new() -> Self {
         Self {
-            lives: 3,
+            lives: 5,
             hull: HULL_MAX,
             max_hull: HULL_MAX,
             out: false,

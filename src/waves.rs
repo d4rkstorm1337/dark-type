@@ -51,7 +51,7 @@ pub struct WaveState {
 }
 
 pub fn boss_time(chapter: usize) -> f32 {
-    [46.5, 52.0, 56.0][chapter.min(CHAPTER_COUNT - 1)]
+    [46.5, 52.0, 56.0, 44.0, 46.0, 45.0, 47.0, 48.0, 50.0, 52.0][chapter.min(CHAPTER_COUNT - 1)]
 }
 
 fn waves_for(chapter: usize) -> Vec<WaveDef> {
@@ -538,7 +538,7 @@ fn waves_for(chapter: usize) -> Vec<WaveDef> {
                 0.78,
             );
         }
-        _ => {
+        2 => {
             push(
                 0.6,
                 EnemyKind::Drone,
@@ -820,6 +820,166 @@ fn waves_for(chapter: usize) -> Vec<WaveDef> {
                 0.85,
             );
         }
+        c => {
+            let ch = c.min(CHAPTER_COUNT - 1);
+            let end = boss_time(ch) - 1.8;
+            let mut st =
+                0x9E37_79B9_7F4A_7C15u64 ^ ((ch as u64 + 1).wrapping_mul(0xD1B5_4A32_D192_ED03));
+            let mut rnd = move || {
+                st ^= st << 13;
+                st ^= st >> 7;
+                st ^= st << 17;
+                ((st >> 40) as f32) / 16_777_216.0
+            };
+            let mut t = 0.6f32;
+            let mut slot = 0usize;
+            while t < end {
+                let late = (t / end).clamp(0.0, 1.0);
+                let r1 = rnd();
+                let r2 = rnd();
+                let r3 = rnd();
+                let r4 = rnd();
+                let base_count = (3.0 + late * 2.5 + (ch as f32 - 3.0) * 0.12).round() as u8;
+                let y = (r1 * 8.0) - 4.0;
+                let role = (slot + ch * 3) % 7;
+                match role {
+                    0 => push(
+                        t,
+                        EnemyKind::Drone,
+                        drone_sine(1.4 + r2 * 0.7),
+                        base_count + 2,
+                        y,
+                        1.3,
+                        1.05 - 0.2 * late,
+                    ),
+                    1 => push(
+                        t,
+                        EnemyKind::Asteroid,
+                        PatternPreset::Straight {
+                            speed: 6.4 + r2 * 1.6,
+                        },
+                        base_count,
+                        y * 0.6,
+                        2.0,
+                        1.25,
+                    ),
+                    2 => push(
+                        t,
+                        EnemyKind::Interceptor,
+                        if ch >= 6 {
+                            drone_fast_sine(1.8 + r2 * 0.5)
+                        } else {
+                            PatternPreset::Dive {
+                                target_y: y * 0.5,
+                                delay: 0.25,
+                            }
+                        },
+                        base_count,
+                        y * 0.6,
+                        1.6,
+                        1.1,
+                    ),
+                    3 => {
+                        if ch >= 4 && slot % 2 == 0 {
+                            push(
+                                t,
+                                EnemyKind::Bomber,
+                                PatternPreset::Hover {
+                                    target_x: 10.3 + r2 * 0.6,
+                                    enter_time: 2.0,
+                                    hold: 4.6,
+                                    leave_speed: 3.4,
+                                },
+                                if ch >= 7 { 2 } else { 1 },
+                                (r3 * 5.0) - 2.5,
+                                -4.0,
+                                4.1,
+                            );
+                        } else {
+                            push(
+                                t,
+                                EnemyKind::Gunner,
+                                PatternPreset::Hover {
+                                    target_x: 10.1 + r2 * 0.8,
+                                    enter_time: 1.7,
+                                    hold: 4.2,
+                                    leave_speed: 4.2,
+                                },
+                                if ch >= 6 { 3 } else { 2 },
+                                y * 0.7,
+                                2.8,
+                                2.8,
+                            );
+                        }
+                    }
+                    4 => push(
+                        t,
+                        EnemyKind::Splitter,
+                        drone_sine(1.5 + r2 * 0.5),
+                        if ch >= 5 { 2 } else { 1 },
+                        y * 0.7,
+                        3.2,
+                        2.2,
+                    ),
+                    5 => push(
+                        t,
+                        EnemyKind::Drone,
+                        PatternPreset::Straight {
+                            speed: 8.4 + r2 * 1.8,
+                        },
+                        base_count + 3,
+                        y * 0.7,
+                        1.2,
+                        0.9 - 0.15 * late,
+                    ),
+                    _ => push(
+                        t,
+                        EnemyKind::Interceptor,
+                        drone_fast_sine(1.7 + r2 * 0.6),
+                        base_count,
+                        y * 0.8,
+                        1.5,
+                        0.95,
+                    ),
+                }
+                if slot % 8 == 5 {
+                    let tt = (t + 0.35).min(end);
+                    if ch >= 7 {
+                        push(
+                            tt,
+                            EnemyKind::Gunner,
+                            PatternPreset::Hover {
+                                target_x: 10.6,
+                                enter_time: 1.8,
+                                hold: 4.0,
+                                leave_speed: 4.2,
+                            },
+                            2,
+                            (r4 * 6.0) - 3.0,
+                            3.0,
+                            2.6,
+                        );
+                    } else {
+                        push(
+                            tt,
+                            EnemyKind::Gunner,
+                            PatternPreset::Hover {
+                                target_x: 10.4,
+                                enter_time: 1.8,
+                                hold: 3.8,
+                                leave_speed: 4.4,
+                            },
+                            1,
+                            (r4 * 6.0) - 3.0,
+                            2.0,
+                            3.0,
+                        );
+                    }
+                }
+                t += 1.45 + r3 * 0.55 - late * 0.28;
+                slot += 1;
+            }
+        }
     }
     v
 }
@@ -862,7 +1022,7 @@ pub fn chapter_progression(
                 run.phase = ChapterPhase::Assault;
                 run.chapter_time = 0.0;
                 notice.small(
-                    format!("CHAPITRE {} - ENGAGEZ", run.chapter + 1),
+                    format!("CHAPITRE {} / {} - ENGAGEZ", run.chapter + 1, CHAPTER_COUNT),
                     Color::srgb(0.6, 0.9, 1.0),
                     1.8,
                 );
@@ -964,7 +1124,7 @@ pub fn chapter_progression(
                             pr.out = false;
                             pr.lives = 1;
                         } else {
-                            pr.lives = (pr.lives + 1).min(5);
+                            pr.lives = (pr.lives + 1).min(9);
                         }
                         if was_out {
                             let pos = player_start_pos(i, run.player_count);

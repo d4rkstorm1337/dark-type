@@ -132,7 +132,7 @@ pub fn collect_pickups(
             PickupKind::Energy => {
                 let pr = &mut run.players[pid];
                 let before = pr.hull;
-                pr.hull = (pr.hull + 5.0).min(pr.max_hull);
+                pr.hull = (pr.hull + 8.0).min(pr.max_hull);
                 let gained = (pr.hull - before).max(0.0);
                 if gained > 0.5 {
                     notice.show(
@@ -158,7 +158,7 @@ pub fn collect_pickups(
             }
             PickupKind::Life => {
                 let pr = &mut run.players[pid];
-                if pr.lives < 5 {
+                if pr.lives < 9 {
                     pr.lives += 1;
                     notice.show(
                         format!("{}VIE SUPPLEMENTAIRE (x{})", prefix, pr.lives),

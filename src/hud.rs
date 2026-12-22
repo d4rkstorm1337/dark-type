@@ -2,8 +2,8 @@ use bevy::{prelude::*, text::FontSize};
 
 use crate::{
     core::{
-        Args, CHAPTERS, ChapterPhase, HudRoot, Notice, OverlayRoot, PerfStats, Quality,
-        QualityLevel, RtEnabled, Run, ScreenFlash,
+        Args, CHAPTER_COUNT, CHAPTERS, ChapterPhase, HudRoot, Notice, OverlayRoot, PerfStats,
+        Quality, QualityLevel, RtEnabled, Run, ScreenFlash,
     },
     enemies::Boss,
 };
@@ -120,7 +120,7 @@ pub fn spawn_hud(mut commands: Commands) {
             })
             .with_children(|c| {
                 c.spawn((
-                    label("CHAPITRE 1 - ORBITAL DAWN", 20.0, Color::srgb(0.62, 0.9, 1.0)),
+                    label("CHAPITRE 1 / 10 - ORBITAL DAWN", 20.0, Color::srgb(0.62, 0.9, 1.0)),
                     ChapterTitle,
                 ));
                 c.spawn((
@@ -280,7 +280,7 @@ pub fn spawn_hud(mut commands: Commands) {
                 IntroRoot,
             ))
             .with_children(|c| {
-                c.spawn((label("CHAPITRE 1", 76.0, Color::WHITE), IntroBig));
+                c.spawn((label("CHAPITRE 1 / 10", 76.0, Color::WHITE), IntroBig));
                 c.spawn((
                     label("ORBITAL DAWN", 30.0, Color::srgb(0.62, 0.9, 1.0)),
                     IntroSub,
@@ -495,7 +495,7 @@ pub fn update_intro(
         ChapterPhase::Briefing(t) => {
             root.display = Display::Flex;
             if let Ok((mut t, mut c)) = big_q.single_mut() {
-                t.0 = format!("CHAPITRE {}", run.chapter + 1);
+                t.0 = format!("CHAPITRE {} / {}", run.chapter + 1, CHAPTER_COUNT);
                 let a = (t.0.len() as f32 * 0.0 + 1.0).min(1.0);
                 c.0 = Color::srgba(
                     1.0,

@@ -121,23 +121,31 @@ années 2000, avec les crédits du projet animés par-dessus des effets GPU et U
   illustration, modèles Blender, textures, musiques/SFX, moteur Bevy, ray tracing, polices,
   remerciements.
 - **Tagline démo** « 100% HOMEMADE CODE & GFX - MENU TUNE : MAK.XM (CLASS05) » qui pulse en doré.
-- **Vectorballs 3D** (58 boules vectorielles ombrées, sprite sphérique procédural
-  `assets/ui/vectorball.png` teinté par boule avec halo) :
-  - à gauche, un **tore noué (2,3)** de 30 boules en rotation 3D projetée en perspective ;
-  - à droite, une **double hélice ADN** de 28 boules (brins or/magenta) en rotation ;
-  - taille, luminosité et alpha varient selon la profondeur, teintes arc-en-ciel animées.
+- **Vectorballs 3D** (196 boules vectorielles ombrées, sprite sphérique procédural
+  `assets/ui/vectorball.png` teinté par boule avec halo), **six formes et types différents**
+  en rotation 3D projetée en perspective, répartis en trois rangées sur les côtés :
+  - **tore noué (2,3)** de 30 boules (gauche, milieu) et **double hélice ADN** de 28 boules
+    or/magenta (droite, milieu) ;
+  - **cube filaire** néon de 32 boules (8 sommets dorés + 24 points d'arêtes cyan) et
+    **octaèdre filaire** de 30 boules (6 sommets or + 24 points d'arêtes magenta) en haut ;
+  - **gyroscope** de 36 boules (trois anneaux orthogonaux cyan/magenta/or) et **Saturne** de
+    40 boules (noyau sphérique cyan + anneau doré incliné) en bas ;
+  - taille, luminosité et alpha varient selon la profondeur, teintes animées.
 - **VU-mètres stéréo** : deux panneaux stylés en verre/métal (`assets/ui/vu_panel.png`, halo cyan,
   reflet diagonal, graduations colorées), sans titre ni étiquette de canal. Chaque canal affiche 12
   LED arrondies (`assets/ui/vu_led.png`) teintées vert/jaune/rouge, et une ligne de crête lumineuse
   (`assets/ui/vu_peak.png`) qui monte et redescend avec maintien. Le niveau est synthétisé en rythme
   sur le tempo 125 BPM du thème de menu `MAK.XM` (pulsation kick + oscillations par canal).
 - **Bouncing scroller sur les rasters du bas** : par-dessus les copper bars (bandeau
-  translucide clippé à ~89 % de la hauteur), un second défilement horizontal (28 vh/s) fait
-  rebondir chaque caractère en sauts paraboliques décalés avec bascule et couleur or/vert/cyan :
-  message « Greeting to the old school scene : CORE, RAZOR1911 we know who you are :) ».
-- **Logos « IDIOTSQUAD »** : deux plaques pixel (police Press Start 2P, lettres multicolores
-  animées, halo rose à gauche / cyan à droite) tournoient en sens inverse dans les coins
-  supérieurs gauche et droit, avec pulsation et léger flottement.
+  translucide clippé à ~89 % de la hauteur, police pixel agrandie à 2,9 vh), un second
+  défilement horizontal (30 vh/s) fait rebondir chaque caractère en sauts paraboliques décalés
+  avec bascule et couleur or/vert/cyan : message « Greeting to the old school scene : CORE,
+  RAZOR1911 we know who you are :) ».
+- **Logos « IDIOT-SQUAD »** : deux logos tournants (`assets/ui/idiot_squad_logo.png`, généré
+  par `tools/prep_menu_art.py`) avec drapeau pirate (tête de mort et os croisés sur drapeau
+  noir à liseré doré, mât doré) et texte pixel néon dégradé or/orange/rose, halo cyan/rose
+  et étoiles scintillantes ; ils tournoient en sens inverse dans les coins supérieurs gauche
+  et droit, avec pulsation et léger flottement.
 - **Sine scroller** en bas : long texte pixel défilant **lentement** en boucle (16 vh/s, ~3,5×
   plus lent qu'avant) dans un bandeau bordé cyan clippé. Chaque caractère est un nœud texte
   indépendant positionné sur une **onde sinusoïdale** (amplitude ~1,15 vh, longueur d'onde ~17 vh,

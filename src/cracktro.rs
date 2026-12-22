@@ -59,6 +59,7 @@ pub struct CracktroAssets {
     pub vu_panel: Handle<Image>,
     pub vu_led: Handle<Image>,
     pub vu_peak: Handle<Image>,
+    pub idiot_logo: Handle<Image>,
 }
 
 pub fn setup_cracktro_assets(
@@ -76,6 +77,7 @@ pub fn setup_cracktro_assets(
         vu_panel: asset_server.load("ui/vu_panel.png"),
         vu_led: asset_server.load("ui/vu_led.png"),
         vu_peak: asset_server.load("ui/vu_peak.png"),
+        idiot_logo: asset_server.load("ui/idiot_squad_logo.png"),
     });
 }
 
@@ -142,13 +144,9 @@ pub struct CracktroSpinLogo {
     pub side: u8,
 }
 
-#[derive(Component)]
-pub struct CracktroSpinLetter {
-    pub side: u8,
-    pub index: usize,
-}
-
 const VU_SEGS: usize = 12;
+/// Six grappes de vectorballs : tore noué, hélice ADN, cube, octaèdre, anneaux, Saturne.
+const VECTORBALL_COUNTS: [usize; 6] = [30, 28, 32, 30, 36, 40];
 
 fn shadow() -> TextShadow {
     TextShadow {
@@ -175,54 +173,32 @@ pub fn spawn_cracktro(
         MaterialNode(assets.material.clone()),
     ));
 
-    // 1b) Vectorballs : tore noué 3D (gauche, 30 boules) + double hélice ADN (droite, 28 boules)
-    for i in 0..30 {
-        c.spawn((
-            Node {
-                position_type: PositionType::Absolute,
-                left: px(0),
-                top: px(0),
-                width: vh(2.65),
-                height: vh(2.65),
-                ..default()
-            },
-            ImageNode {
-                image: assets.ball.clone(),
-                color: Color::WHITE,
-                image_mode: NodeImageMode::Stretch,
-                ..default()
-            },
-            UiTransform::default(),
-            VectorBall {
-                cluster: 0,
-                index: i,
-                total: 30,
-            },
-        ));
-    }
-    for i in 0..28 {
-        c.spawn((
-            Node {
-                position_type: PositionType::Absolute,
-                left: px(0),
-                top: px(0),
-                width: vh(2.65),
-                height: vh(2.65),
-                ..default()
-            },
-            ImageNode {
-                image: assets.ball.clone(),
-                color: Color::WHITE,
-                image_mode: NodeImageMode::Stretch,
-                ..default()
-            },
-            UiTransform::default(),
-            VectorBall {
-                cluster: 1,
-                index: i,
-                total: 28,
-            },
-        ));
+    // 1b) Vectorballs 3D : six formes différentes réparties sur les côtés
+    for (cluster, &total) in VECTORBALL_COUNTS.iter().enumerate() {
+        for i in 0..total {
+            c.spawn((
+                Node {
+                    position_type: PositionType::Absolute,
+                    left: px(0),
+                    top: px(0),
+                    width: vh(2.65),
+                    height: vh(2.65),
+                    ..default()
+                },
+                ImageNode {
+                    image: assets.ball.clone(),
+                    color: Color::WHITE,
+                    image_mode: NodeImageMode::Stretch,
+                    ..default()
+                },
+                UiTransform::default(),
+                VectorBall {
+                    cluster: cluster as u8,
+                    index: i,
+                    total,
+                },
+            ));
+        }
     }
 
     // 2) Logo pixel « DARK-TYPE » ondulant et arc-en-ciel
@@ -398,7 +374,7 @@ pub fn spawn_cracktro(
             left: percent(0),
             top: percent(88.8),
             width: percent(100),
-            height: vh(7.4),
+            height: vh(10.4),
             overflow: Overflow::clip(),
             border: UiRect::vertical(px(1.0)),
             ..default()
@@ -415,7 +391,7 @@ pub fn spawn_cracktro(
                 Text::new(ch.to_string()),
                 TextFont {
                     font: assets.font_pixel.clone().into(),
-                    font_size: FontSize::Vh(1.9),
+                    font_size: FontSize::Vh(2.9),
                     ..default()
                 },
                 TextColor(Color::srgb(1.0, 0.85, 0.5)),
@@ -433,23 +409,15 @@ pub fn spawn_cracktro(
         }
     });
 
-    // 6c) Logos pixel « IDIOTSQUAD » qui tournoient dans les coins haut gauche et haut droit
-    for (side, right_side, border_col) in [
-        (0u8, false, Color::srgba(1.0, 0.35, 0.85, 0.62)),
-        (1u8, true, Color::srgba(0.35, 0.85, 1.0, 0.62)),
-    ] {
+    // 6c) Logos « IDIOT-SQUAD » avec drapeau pirate, en rotation dans les coins hauts
+    for (side, right_side) in [(0u8, false), (1u8, true)] {
         let mut node = Node {
             position_type: PositionType::Absolute,
             left: Val::Auto,
             right: Val::Auto,
-            top: vh(6.8),
-            width: vh(16.8),
-            height: vh(4.8),
-            justify_content: JustifyContent::Center,
-            align_items: AlignItems::Center,
-            column_gap: vh(0.10),
-            border: UiRect::all(px(1.0)),
-            border_radius: BorderRadius::all(px(6.0)),
+            top: vh(9.6),
+            width: vh(24.0),
+            height: vh(7.2),
             ..default()
         };
         if right_side {
@@ -459,26 +427,15 @@ pub fn spawn_cracktro(
         }
         c.spawn((
             node,
-            BackgroundColor(Color::srgba(0.015, 0.008, 0.04, 0.55)),
-            BorderColor::all(border_col),
+            ImageNode {
+                image: assets.idiot_logo.clone(),
+                color: Color::WHITE,
+                image_mode: NodeImageMode::Stretch,
+                ..default()
+            },
             UiTransform::default(),
             CracktroSpinLogo { side },
-        ))
-        .with_children(|logo| {
-            for (i, ch) in "IDIOTSQUAD".chars().enumerate() {
-                logo.spawn((
-                    Text::new(ch.to_string()),
-                    TextFont {
-                        font: assets.font_pixel.clone().into(),
-                        font_size: FontSize::Vh(1.35),
-                        ..default()
-                    },
-                    TextColor(Color::srgb(1.0, 0.8, 0.95)),
-                    shadow(),
-                    CracktroSpinLetter { side, index: i },
-                ));
-            }
-        });
+        ));
     }
 
     // 7) Bouton RETOUR (même style hexagonal que les boutons du menu)
@@ -615,6 +572,245 @@ fn vu_level(t: f32, ch: f32) -> f32 {
     s.clamp(0.03, 1.0)
 }
 
+struct VbPose {
+    cx_frac: f32,
+    cy: f32,
+    spread: f32,
+    x: f32,
+    y: f32,
+    z: f32,
+    hue: f32,
+    sat: f32,
+    light: f32,
+    size: f32,
+}
+
+fn rotate_3d(x: f32, y: f32, z: f32, rx: f32, ry: f32) -> (f32, f32, f32) {
+    let (sy, cy) = ry.sin_cos();
+    let x1 = x * cy + z * sy;
+    let z1 = -x * sy + z * cy;
+    let (sx, cx) = rx.sin_cos();
+    let y1 = y * cx - z1 * sx;
+    let z2 = y * sx + z1 * cx;
+    (x1, y1, z2)
+}
+
+fn vectorball_pose(cluster: u8, idx: usize, total: usize, t: f32) -> VbPose {
+    let i = idx as f32;
+    let n = total as f32;
+    match cluster {
+        0 => {
+            // Tore noué (2,3) en rotation 3D
+            let a = i / n * std::f32::consts::TAU;
+            let r = 2.02 + 0.85 * (3.0 * a + t * 0.7).cos();
+            let x = r * (2.0 * a + t * 0.55).cos();
+            let y = r * (2.0 * a + t * 0.55).sin();
+            let z = 0.98 * (3.0 * a + t * 0.7).sin();
+            let (x2, y2, z2) = rotate_3d(x, y, z, 0.45 * (t * 0.37).sin(), t * 0.62 + 0.35);
+            VbPose {
+                cx_frac: 0.145,
+                cy: 40.0,
+                spread: 7.6,
+                x: x2 / 2.95,
+                y: y2 / 2.95,
+                z: z2 / 1.25,
+                hue: 172.0 + 76.0 * (t * 0.55 + i * 0.11).sin() + i * 7.0,
+                sat: 0.82,
+                light: 0.55,
+                size: 0.95,
+            }
+        }
+        1 => {
+            // Double hélice ADN or / magenta
+            let strand = (idx % 2) as f32;
+            let k = (idx / 2) as f32;
+            let u = (k / ((n * 0.5 - 1.0).max(1.0))) * 2.0 - 1.0;
+            let a = u * 7.4 + t * 1.55 + strand * std::f32::consts::PI;
+            let x = a.cos();
+            let z = a.sin();
+            let y = u * 2.7;
+            let tilt = 0.25 * (t * 0.4).sin();
+            let x2 = x * tilt.cos() - y * tilt.sin();
+            let y2 = x * tilt.sin() + y * tilt.cos();
+            let hue = if idx % 2 == 0 {
+                42.0 + 30.0 * (t * 0.8 + k * 0.3).sin()
+            } else {
+                305.0 + 36.0 * (t * 0.7 + k * 0.28).sin()
+            };
+            VbPose {
+                cx_frac: 0.855,
+                cy: 40.0,
+                spread: 7.6,
+                x: x2 / 1.35,
+                y: y2 / 2.85,
+                z: z / 1.2,
+                hue,
+                sat: 0.86,
+                light: 0.58,
+                size: 1.0,
+            }
+        }
+        2 => {
+            // Cube filaire néon : 8 sommets dorés + 24 points d'arêtes cyan
+            let h = 0.62f32;
+            let (bx, by, bz) = if idx < 8 {
+                (
+                    if idx & 1 != 0 { h } else { -h },
+                    if idx & 2 != 0 { h } else { -h },
+                    if idx & 4 != 0 { h } else { -h },
+                )
+            } else {
+                let rem = idx - 8;
+                let e = rem / 2;
+                let u = if rem % 2 == 0 { 1.0 / 3.0 } else { 2.0 / 3.0 };
+                let axis = e / 4;
+                let c = e % 4;
+                let s1 = if c & 1 == 0 { -h } else { h };
+                let s2 = if c & 2 == 0 { -h } else { h };
+                let p = -h + 2.0 * h * u;
+                match axis {
+                    0 => (p, s1, s2),
+                    1 => (s1, p, s2),
+                    _ => (s1, s2, p),
+                }
+            };
+            let (x, y, z) = rotate_3d(bx, by, bz, t * 0.47 + 0.35, t * 0.78 + 0.4);
+            let hue = if idx < 8 {
+                44.0 + 12.0 * (t * 1.3).sin()
+            } else {
+                188.0 + 34.0 * (t * 0.8 + i * 0.16).sin()
+            };
+            VbPose {
+                cx_frac: 0.185,
+                cy: 23.0,
+                spread: 5.3,
+                x,
+                y,
+                z,
+                hue,
+                sat: 0.86,
+                light: 0.58,
+                size: 0.62,
+            }
+        }
+        3 => {
+            // Octaèdre filaire : 6 sommets or + 24 points d'arêtes magenta
+            let r = 0.85f32;
+            let vert = |v: usize| match v {
+                0 => (r, 0.0, 0.0),
+                1 => (-r, 0.0, 0.0),
+                2 => (0.0, r, 0.0),
+                3 => (0.0, -r, 0.0),
+                4 => (0.0, 0.0, r),
+                _ => (0.0, 0.0, -r),
+            };
+            let edges = [
+                (0usize, 2usize),
+                (0, 3),
+                (0, 4),
+                (0, 5),
+                (1, 2),
+                (1, 3),
+                (1, 4),
+                (1, 5),
+                (2, 4),
+                (2, 5),
+                (3, 4),
+                (3, 5),
+            ];
+            let (bx, by, bz) = if idx < 6 {
+                vert(idx)
+            } else {
+                let rem = idx - 6;
+                let (a, b) = edges[rem / 2];
+                let u = if rem % 2 == 0 { 1.0 / 3.0 } else { 2.0 / 3.0 };
+                let (x0, y0, z0) = vert(a);
+                let (x1, y1, z1) = vert(b);
+                (x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, z0 + (z1 - z0) * u)
+            };
+            let (x, y, z) = rotate_3d(bx, by, bz, t * 0.52 + 0.2, t * 0.83);
+            let hue = if idx < 6 {
+                44.0 + 12.0 * (t * 1.2).sin()
+            } else {
+                322.0 + 28.0 * (t * 0.9 + i * 0.18).sin()
+            };
+            VbPose {
+                cx_frac: 0.815,
+                cy: 23.0,
+                spread: 5.3,
+                x,
+                y,
+                z,
+                hue,
+                sat: 0.86,
+                light: 0.58,
+                size: 0.64,
+            }
+        }
+        4 => {
+            // Gyroscope : trois anneaux orthogonaux (12 boules chacun)
+            let ring = idx / 12;
+            let j = (idx % 12) as f32;
+            let a = j / 12.0 * std::f32::consts::TAU;
+            let (bx, by, bz) = match ring {
+                0 => (a.cos(), a.sin(), 0.0),
+                1 => (a.cos(), 0.0, a.sin()),
+                _ => (0.0, a.cos(), a.sin()),
+            };
+            let (x, y, z) = rotate_3d(bx, by, bz, t * 0.43 + 0.15, t * 0.66);
+            let base = [188.0, 304.0, 50.0][ring % 3];
+            let hue = base + 16.0 * (t * 1.1 + j * 0.35).sin();
+            VbPose {
+                cx_frac: 0.18,
+                cy: 56.9,
+                spread: 5.1,
+                x,
+                y,
+                z,
+                hue,
+                sat: 0.86,
+                light: 0.58,
+                size: 0.72,
+            }
+        }
+        _ => {
+            // Saturne : noyau sphérique cyan + anneau doré incliné
+            let core = idx < 16;
+            let (bx, by, bz) = if core {
+                let k = i;
+                let y = 1.0 - 2.0 * (k + 0.5) / 16.0;
+                let rad = (1.0 - y * y).max(0.0).sqrt();
+                let th = k * 2.399963 + t * 0.5;
+                let rc = 0.34;
+                (rad * th.cos() * rc, y * rc, rad * th.sin() * rc)
+            } else {
+                let j = (idx - 16) as f32;
+                let a = j / 24.0 * std::f32::consts::TAU + t * 0.55;
+                let rr = 0.92 + 0.06 * (2.0 * a).sin();
+                (rr * a.cos(), 0.0, rr * a.sin())
+            };
+            let (x, y, z) = rotate_3d(bx, by, bz, 0.48 + t * 0.33, t * 0.58);
+            let hue = if core {
+                200.0 + 28.0 * (t * 1.2 + i * 0.2).sin()
+            } else {
+                40.0 + 22.0 * (t * 0.9 + i * 0.25).sin()
+            };
+            VbPose {
+                cx_frac: 0.82,
+                cy: 56.9,
+                spread: 5.4,
+                x,
+                y,
+                z,
+                hue,
+                sat: 0.86,
+                light: 0.58,
+                size: if core { 0.78 } else { 0.58 },
+            }
+        }
+    }
+}
+
 /// Anime tous les éléments de la mini-cracktro (shader, logo, crédits, scroller).
 pub fn animate_cracktro(
     time: Res<Time>,
@@ -715,62 +911,22 @@ pub fn animate_cracktro(
         return;
     }
 
-    // Vectorballs 3D : tore noué à gauche, double hélice ADN à droite
+    // Vectorballs 3D : six formes et types différents sur les deux côtés
     if let Ok(window) = window_q.single() {
         let aspect = window.width() / window.height().max(1.0);
         for (ball, mut tf, mut img) in &mut balls_q {
-            let i = ball.index as f32;
-            let n = ball.total as f32;
-            let (nx, ny, nz, hue, sat, light, size_mul) = if ball.cluster == 0 {
-                let a = i / n * std::f32::consts::TAU;
-                let r = 2.02 + 0.85 * (3.0 * a + t * 0.7).cos();
-                let x = r * (2.0 * a + t * 0.55).cos();
-                let y = r * (2.0 * a + t * 0.55).sin();
-                let z = 0.98 * (3.0 * a + t * 0.7).sin();
-                let ry = t * 0.62 + 0.35;
-                let (sy, cy) = (ry.sin(), ry.cos());
-                let x2 = x * cy + z * sy;
-                let z2 = -x * sy + z * cy;
-                let rx = 0.45 * (t * 0.37).sin();
-                let (sx, cx) = (rx.sin(), rx.cos());
-                let y2 = y * cx - z2 * sx;
-                let z3 = y * sx + z2 * cx;
-                let hue = 172.0 + 76.0 * (t * 0.55 + i * 0.11).sin() + i * 7.0;
-                (x2 / 2.85, y2 / 2.85, z3 / 1.15, hue, 0.82, 0.55, 1.0)
-            } else {
-                let strand = (ball.index % 2) as f32;
-                let k = (ball.index / 2) as f32;
-                let u = (k / 13.0) * 2.0 - 1.0;
-                let a = u * 7.4 + t * 1.55 + strand * std::f32::consts::PI;
-                let x = a.cos();
-                let z = a.sin();
-                let y = u * 2.7;
-                let tilt = 0.25 * (t * 0.4).sin();
-                let (st, ct) = (tilt.sin(), tilt.cos());
-                let x2 = x * ct - y * st;
-                let y2 = x * st + y * ct;
-                let hue = if ball.index % 2 == 0 {
-                    42.0 + 30.0 * (t * 0.8 + k * 0.3).sin()
-                } else {
-                    305.0 + 36.0 * (t * 0.7 + k * 0.28).sin()
-                };
-                (x2 / 2.85, y2 / 2.85, z / 1.15, hue, 0.86, 0.58, 1.06)
-            };
-            let persp = (1.0 + nz * 0.28).clamp(0.70, 1.34);
-            let center_x_vh = if ball.cluster == 0 {
-                0.14 * aspect * 100.0
-            } else {
-                0.86 * aspect * 100.0
-            };
-            let tx = center_x_vh + nx * 10.5 * persp;
-            let ty = 39.0 + ny * 12.5 * persp;
+            let p = vectorball_pose(ball.cluster, ball.index, ball.total, t);
+            let persp = (1.0 + p.z * 0.28).clamp(0.68, 1.36);
+            let center_x_vh = p.cx_frac * aspect * 100.0;
+            let tx = center_x_vh + p.x * p.spread * persp;
+            let ty = p.cy + p.y * p.spread * persp;
             tf.translation = Val2::new(vh(tx - 1.32), vh(ty - 1.32));
-            tf.scale = Vec2::splat(persp * size_mul);
-            let depth01 = ((nz + 1.0) * 0.5).clamp(0.0, 1.0);
-            let alpha = 0.42 + 0.58 * depth01 * depth01;
-            let final_hue = (hue + t * 38.0).rem_euclid(360.0);
-            let l = (light - 0.10 + 0.20 * depth01).clamp(0.3, 0.78);
-            img.color = Color::hsl(final_hue, sat, l).with_alpha(alpha);
+            tf.scale = Vec2::splat(persp * p.size);
+            let depth01 = ((p.z + 1.0) * 0.5).clamp(0.0, 1.0);
+            let alpha = 0.40 + 0.60 * depth01 * depth01;
+            let final_hue = (p.hue + t * 38.0).rem_euclid(360.0);
+            let l = (p.light - 0.10 + 0.20 * depth01).clamp(0.3, 0.8);
+            img.color = Color::hsl(final_hue, p.sat, l).with_alpha(alpha);
         }
     }
 
@@ -904,10 +1060,9 @@ pub fn animate_cracktro_overlays(
     window_q: Query<&Window>,
     mut bounce_q: Query<
         (&CracktroBounceChar, &mut UiTransform, &mut TextColor),
-        (Without<CracktroSpinLogo>, Without<CracktroSpinLetter>),
+        Without<CracktroSpinLogo>,
     >,
     mut spin_q: Query<(&CracktroSpinLogo, &mut UiTransform), Without<CracktroBounceChar>>,
-    mut spin_letters_q: Query<(&CracktroSpinLetter, &mut TextColor), Without<CracktroBounceChar>>,
 ) {
     if !ui_state.credits_open {
         return;
@@ -919,42 +1074,35 @@ pub fn animate_cracktro_overlays(
         .map(|w| w.width() / w.height().max(1.0))
         .unwrap_or(16.0 / 9.0);
     let bounce_view_vh = bounce_aspect * 100.0;
-    let bounce_advance = 2.12;
+    let bounce_advance = 3.16;
     let bounce_total = BOUNCE_TEXT.chars().count() as f32 * bounce_advance;
     let bounce_span = bounce_total + bounce_view_vh + 34.0;
-    let bounce_speed = 28.0;
+    let bounce_speed = 30.0;
     let bounce_progress = clock.open_age * bounce_speed + (bounce_view_vh - 16.0);
     let bounce_phase = bounce_progress - (bounce_progress / bounce_span).floor() * bounce_span;
     let bounce_x_start = bounce_view_vh + 12.0 - bounce_phase;
-    let bounce_ground_vh = 7.4 - 1.9 - 0.35;
+    let bounce_ground_vh = 10.4 - 2.9 - 0.4;
     for (ch, mut tf, mut color) in &mut bounce_q {
         let idx = ch.index as f32;
         let x = bounce_x_start + idx * bounce_advance;
         let hop = (t * 2.3 + idx * 0.085).fract();
         let arc = 1.0 - (2.0 * hop - 1.0).powi(2);
-        let y = bounce_ground_vh - 2.55 * arc;
+        let y = bounce_ground_vh - 3.65 * arc;
         tf.translation = Val2::new(vh(x), vh(y));
-        tf.rotation = Rot2::radians(0.16 * (2.0 * hop - 1.0));
+        tf.rotation = Rot2::radians(0.14 * (2.0 * hop - 1.0));
         let hue = (48.0 + 110.0 * (idx * 0.11 + t * 2.6).sin()).rem_euclid(360.0);
         color.0 = Color::hsl(hue, 0.9, 0.62 + 0.10 * arc);
     }
 
-    // Logos « IDIOTSQUAD » qui tournoient en haut à gauche et à droite
+    // Logos « IDIOT-SQUAD » avec drapeau pirate qui tournoient en haut à gauche/droite
     for (logo, mut tf) in &mut spin_q {
         let dir = if logo.side == 0 { 1.0 } else { -1.0 };
-        tf.rotation = Rot2::radians(clock.open_age * 1.45 * dir);
+        tf.rotation = Rot2::radians(clock.open_age * 1.25 * dir);
         let pulse = 1.0 + 0.07 * (clock.open_age * 3.4 + logo.side as f32 * 1.7).sin();
         tf.scale = Vec2::splat(pulse);
         tf.translation = Val2::new(
             Val::Px(0.0),
             vh(0.35 * (clock.open_age * 1.7 + logo.side as f32 * 2.1).sin()),
         );
-    }
-    for (letter, mut color) in &mut spin_letters_q {
-        let i = letter.index as f32;
-        let base = if letter.side == 0 { 315.0 } else { 190.0 };
-        let hue =
-            (base + 55.0 * (clock.open_age * 2.4 + i * 0.35).sin() + i * 9.0).rem_euclid(360.0);
-        color.0 = Color::hsl(hue, 0.85, 0.68);
     }
 }

@@ -2,7 +2,7 @@
 
 Shoot'em up 3D à scroll horizontal (esprit **R-Type**), écrit en **Rust / Bevy 0.20 / wgpu / Vulkan**,
 avec des vaisseaux, ennemis et boss modélisés dans **Blender 5.2** et exportés en GLB, une
-bande-son **chiptune / cracktro** originale synthétisée, un **mode 2 joueurs coopératif** avec
+bande-son **chiptune / cracktro** (thème de menu `MAK.XM` fourni par le joueur + musiques/SFX synthétisés), un **mode 2 joueurs coopératif** avec
 touches configurables, une **jauge de coque de 15 impacts** et un **mode cheat** invincible.
 
 ![Menu DARK-TYPE](docs/screenshots/menu.png)
@@ -120,7 +120,7 @@ années 2000, avec les crédits du projet animés par-dessus des effets GPU et U
 - **Crédits** en lignes ondulantes (translation sinusoïdale + teintes cyan/cuivre animées) :
   illustration, modèles Blender, textures, musiques/SFX, moteur Bevy, ray tracing, polices,
   remerciements.
-- **Tagline démo** « 100% ORIGINAL - NO ASSETS WERE STOLEN… » qui pulse en doré.
+- **Tagline démo** « 100% HOMEMADE CODE & GFX - MENU TUNE : MAK.XM (CLASS05) » qui pulse en doré.
 - **Vectorballs 3D** (58 boules vectorielles ombrées, sprite sphérique procédural
   `assets/ui/vectorball.png` teinté par boule avec halo) :
   - à gauche, un **tore noué (2,3)** de 30 boules en rotation 3D projetée en perspective ;
@@ -128,7 +128,7 @@ années 2000, avec les crédits du projet animés par-dessus des effets GPU et U
   - taille, luminosité et alpha varient selon la profondeur, teintes arc-en-ciel animées.
 - **VU-mètres stéréo** : deux panneaux à LED segmentées (canal gauche à gauche, canal droit à
   droite), 12 segments par canal passant du vert au jaune puis au rouge. Le niveau est synthétisé
-  en rythme sur le tempo 128 BPM du thème de menu (pulsation kick + oscillations par canal),
+  en rythme sur le tempo 125 BPM du thème de menu `MAK.XM` (pulsation kick + oscillations par canal),
   avec segment de crête plus lumineux et segments éteints assombris par bande de couleur.
 - **Sine scroller** en bas : long texte pixel défilant **lentement** en boucle (16 vh/s, ~3,5×
   plus lent qu'avant) dans un bandeau bordé cyan clippé. Chaque caractère est un nœud texte
@@ -218,24 +218,34 @@ exportés en **GLB** (matériaux PBR + textures de panneaux intégrées) :
 - Aucun serveur MCP Blender/addon « Sklein » n'était configuré dans la session : Blender a été
   piloté directement en Python headless (scripts reproductibles, `.blend` et `.glb` fournis).
 
-## Audio original (chiptune / SFX)
+## Audio (chiptune / cracktro / SFX)
 
-Aucun fichier audio externe : tout est synthétisé par `tools/gen_audio.py` (numpy/scipy, OGG pour
-les musiques, WAV 16 bits pour les SFX) :
+Le **thème du menu** est le module FastTracker II **`MAK.XM`** fourni par le joueur (titre interne
+« class05 », 125 BPM, 4 canaux, 13 ordres, 13 patterns, 31 instruments, durée 1:39.84).
+`tools/import_xm.py` le rend fidèlement avec `openmpt123` / libopenmpt (WAV 44,1 kHz stéréo)
+puis l'encode en OGG Vorbis q6 avec `ffmpeg` vers `assets/audio/music_intro.ogg` (volume moyen
+-14,2 dB, pic -2 dB). Le générateur `tools/gen_audio.py` ne régénère plus le thème du menu
+(l'ancien thème synthétisé est remplacé ; `MAK.XM` reste à la racine du projet).
 
-- `music_intro.ogg` : thème cracktro/demo-scene original, 128 BPM, A mineur, 60 s (4 sections).
+Le reste de la bande-son est synthétisé localement par `tools/gen_audio.py` (numpy/scipy, OGG
+pour les musiques, WAV 16 bits pour les SFX) :
+
+- `music_intro.ogg` : rendu OGG de `MAK.XM` (thème cracktro du menu et des crédits).
 - `music_ch1.ogg` (150 BPM), `music_ch2.ogg` (156 BPM), `music_ch3.ogg` (160 BPM) : thèmes de chapitre.
 - `music_boss.ogg` (174 BPM) : thème de boss.
 - 19 SFX : tirs des 5 armes, impact, explosions, power-up, soin, dégâts/mort joueur, alarme/phase/
   explosion de boss, fin de chapitre, game over, victoire, lancement.
 
+Les VU-mètres de la mini-cracktro sont calés sur le tempo 125 BPM de `MAK.XM`.
+
 Intégration (`src/audio.rs`) : musique par état/chapitre/phase de boss, pause/reprise, SFX
 déclenchés par les systèmes de tir, collision, ramassage, boss et transitions.
 
-Aucun MCP **ElevenLabs** ni clé API n'était disponible : les sons sont des créations originales
-synthétisées localement, inspirées du style 16-bit/cracktro, sans reprise d'œuvres R-Type ou
-Razor 1911. Remplacer un fichier de `assets/audio/` ou les handles de `src/audio.rs` suffit pour
-brancher une autre banque sonore.
+Aucun MCP **ElevenLabs** ni clé API n'était disponible : les thèmes de chapitres/boss et les SFX
+sont des créations originales synthétisées localement, inspirées du style 16-bit/cracktro, sans
+reprise d'œuvres R-Type ou Razor 1911. Seul le thème de menu provient du fichier `MAK.XM` fourni
+par le joueur. Remplacer un fichier de `assets/audio/` ou les handles de `src/audio.rs` suffit
+pour brancher une autre banque sonore.
 
 ## Rendu et performances
 
@@ -308,7 +318,8 @@ Reproduire :
 ```bash
 python3 tools/gen_textures.py                       # textures -> assets/textures/*.png
 blender -b --python tools/blender_build_assets.py   # modèles -> assets/models/*.glb + .blend
-python3 tools/gen_audio.py                          # musiques OGG + SFX WAV -> assets/audio/
+python3 tools/gen_audio.py                          # themes chapitres/boss OGG + SFX WAV (hors menu)
+python3 tools/import_xm.py                          # MAK.XM -> assets/audio/music_intro.ogg (openmpt123 + ffmpeg)
 python3 tools/prep_menu_art.py                      # fond DARK-TYPE, boutons UI + sprite vectorball -> assets/ui/
 ```
 
@@ -335,7 +346,7 @@ src/
   menu.rs      écran DARK-TYPE : fond, étoiles animées, boutons hexagonaux interactifs
   cracktro.rs  mini-cracktro des crédits : matériau UI, logo pixel, lignes ondulantes, sine scroller, animations
   tooling.rs   transitions d'état, entrées globales (F8 cheat...), benchmark, capture
-tools/         blender_build_assets.py, gen_textures.py, gen_audio.py, prep_menu_art.py
+tools/         blender_build_assets.py, gen_textures.py, gen_audio.py, import_xm.py, prep_menu_art.py
 assets/        models/*.glb, textures/*.png, audio/*.ogg|wav, ui/*.png, fonts/*.ttf, shaders/cracktro.wesl, blender/*.blend
 controls.cfg   configuration joueurs/touches (créée au lancement, non versionnée)
 ```
@@ -344,8 +355,9 @@ controls.cfg   configuration joueurs/touches (créée au lancement, non versionn
 
 - **Ray tracing Solari** : vrai RT matériel, mais sans DLSS Ray Reconstruction l'image RT reste
   plus douce/bruitée que le raster ; le raster reste le mode par défaut.
-- **Audio** : musiques et SFX sont des créations originales synthétisées localement, pas des
-  productions ElevenLabs ; pas de mixage dynamique avancé.
+- **Audio** : le thème de menu est le module `MAK.XM` fourni par le joueur (rendu libopenmpt) ;
+  thèmes de chapitres/boss et SFX sont synthétisés localement, pas des productions ElevenLabs ;
+  pas de mixage dynamique avancé.
 - Équilibrage 2 joueurs / jauge 15 impacts à affiner sur de vraies sessions humaines (les bots
   servent aux tests et benchmarks).
 - Les cibles 2080 Ti / 3090 / 4090 sont extrapolées des mesures RTX 3070, pas mesurées directement.

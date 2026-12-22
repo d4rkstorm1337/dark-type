@@ -17,7 +17,7 @@ use bevy::{
 
 use crate::menu::{MenuAction, MenuButton, MenuClicks};
 
-const TICKER_TEXT: &str = "  DARK-TYPE / VOID LANCE PRESENTS ... 100% ORIGINAL - CODE : RUST + BEVY 0.20 ... GFX : BLENDER 5.2 + PROCEDURAL PANELS ... MUSIC : ORIGINAL CHIPTUNE SYNTH ... RAY TRACING : SOLARI ... GREETINGS TO ALL SCENERS AND RETRO PILOTS ... PRESS ESC OR CLICK RETOUR TO EXIT THE DEMO ...   ";
+const TICKER_TEXT: &str = "  DARK-TYPE / VOID LANCE PRESENTS ... HOMEMADE CODE & GFX - CODE : RUST + BEVY 0.20 ... GFX : BLENDER 5.2 + PROCEDURAL PANELS ... MENU TUNE : MAK.XM / CLASS05 ... CHIPTUNE SYNTH FOR CHAPTERS & SFX ... RAY TRACING : SOLARI ... GREETINGS TO ALL SCENERS AND RETRO PILOTS ... PRESS ESC OR CLICK RETOUR TO EXIT THE DEMO ...   ";
 
 const CREDIT_LINES: &[&str] = &[
     "DARK-TYPE  //  VOID LANCE",
@@ -25,11 +25,12 @@ const CREDIT_LINES: &[&str] = &[
     "ACCUEIL : ILLUSTRATION DARK-TYPE FOURNIE PAR LE JOUEUR",
     "VAISSEAUX, ENNEMIS & BOSS : MODELISES DANS BLENDER 5.2 - EXPORT GLB",
     "TEXTURES DE COQUE : GENERATION PROCEDURALE PIL / NUMPY",
-    "MUSIQUES CHIPTUNE & SFX : COMPOSITION ORIGINALE NUMPY / SCIPY",
+    "MUSIQUE DU MENU : MAK.XM (CLASS05) FOURNIE PAR LE JOUEUR - OPENMPT",
+    "MUSIQUES CHAPITRES/BOSS & SFX : SYNTHESE ORIGINALE NUMPY / SCIPY",
     "MOTEUR : RUST + BEVY 0.20 - WGPU / VULKAN",
     "RAY TRACING MATERIEL OPTIONNEL : SOLARI (VK_KHR_RAY_QUERY)",
     "POLICES : RAJDHANI BOLD + PRESS START 2P (SIL OFL)",
-    "CRACKTRO / EFFETS : SHADER WGSL PROCEDURAL + UI",
+    "CRACKTRO / EFFETS : SHADER WGSL + UI + VECTORBALLS + VU-METRES",
     "",
     "THANKS FOR PLAYING - GREETINGS TO ALL SCENERS !",
 ];
@@ -250,7 +251,7 @@ pub fn spawn_cracktro(
             Node {
                 position_type: PositionType::Absolute,
                 left: percent(0),
-                top: percent(20.4 + i as f32 * 2.95),
+                top: percent(19.9 + i as f32 * 2.78),
                 width: percent(100),
                 justify_content: JustifyContent::Center,
                 ..default()
@@ -283,7 +284,7 @@ pub fn spawn_cracktro(
     })
     .with_children(|row| {
         row.spawn((
-            Text::new("100% ORIGINAL - NO ASSETS WERE STOLEN IN THE MAKING OF THIS CRACKTRO"),
+            Text::new("100% HOMEMADE CODE & GFX - MENU TUNE : MAK.XM (CLASS05)"),
             TextFont {
                 font: assets.font_pixel.clone().into(),
                 font_size: FontSize::Vh(1.32),
@@ -466,8 +467,8 @@ pub fn spawn_cracktro(
 }
 
 fn vu_level(t: f32, ch: f32) -> f32 {
-    // Les crédits tournent sur la musique de menu (intro cracktro 128 BPM).
-    let beat = (t / 0.46875).fract();
+    // Les crédits tournent sur la musique de menu MAK.XM (125 BPM).
+    let beat = (t / 0.48).fract();
     let kick = (-beat * 6.5).exp();
     let s = 0.10
         + 0.27 * (t * 2.1 + ch * 1.3 + 0.4).sin().abs()
@@ -631,7 +632,7 @@ pub fn animate_cracktro(
         }
     }
 
-    // VU-mètres stéréo (LED segmentées, niveau calé sur le tempo 128 BPM)
+    // VU-mètres stéréo (LED segmentées, niveau calé sur le tempo 125 BPM de MAK.XM)
     for (seg, mut bg) in &mut vu_q {
         let level = vu_level(t, if seg.panel == 0 { 0.0 } else { 1.0 });
         let segf = seg.seg as f32;

@@ -728,7 +728,8 @@ def build_sfx():
 
 if __name__ == "__main__":
     build_sfx()
-    build_music_intro()
+    # Le thème du menu (music_intro.ogg) vient désormais de MAK.XM fourni par le joueur :
+    # utiliser `python3 tools/import_xm.py` pour le régénérer (ne pas appeler build_music_intro).
     build_music_ch1()
     build_music_ch2()
     build_music_ch3()

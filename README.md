@@ -126,7 +126,7 @@ années 2000, avec les crédits du projet animés par-dessus des effets GPU et U
 - **Crédits** en lignes ondulantes (translation sinusoïdale + teintes cyan/cuivre animées) :
   illustration, modèles Blender, textures, musiques/SFX, moteur Bevy, ray tracing, polices,
   remerciements.
-- **Tagline démo** « 100% HOMEMADE CODE & GFX - MENU TUNE : MAK.XM (CLASS05) » qui pulse en doré.
+- **Tagline démo** « 100% HOMEMADE V!BE CODE & GFX - l'ia çay nul » qui pulse en doré.
 - **Vectorballs 3D** (196 boules vectorielles ombrées, sprite sphérique procédural
   `assets/ui/vectorball.png` teinté par boule avec halo), réparties en six grappes sur les
   côtés. Elles **changent de forme toutes les 30 secondes** (morphing fluide de 1,8 s avec

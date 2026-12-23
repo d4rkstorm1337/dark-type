@@ -262,6 +262,11 @@ def main() -> None:
         help="Si le dépôt existe déjà et est PUBLIC, tente de le repasser en privé (admin requis).",
     )
     parser.add_argument(
+        "--make-public",
+        action="store_true",
+        help="Si le dépôt existe déjà et est PRIVÉ, tente de le passer en public (admin requis).",
+    )
+    parser.add_argument(
         "--no-commit",
         action="store_true",
         help="Ne pas commiter automatiquement les modifications locales (échoue s'il y en a).",
@@ -323,7 +328,16 @@ def main() -> None:
     status, data = api_request("GET", f"/repos/{owner}/{repo}", token)
     if status == 200 and isinstance(data, dict):
         is_private = bool(data.get("private", False))
-        if is_private:
+        if is_private and args.make_public:
+            info("Dépôt existant PRIVÉ -> passage en public...")
+            st2, res2 = api_request("PATCH", f"/repos/{owner}/{repo}", token, {"private": False})
+            if st2 != 200:
+                die(
+                    f"Impossible de passer le dépôt en public (HTTP {st2}) : {res2}\n"
+                    "Il faut un token avec les droits d'administration sur ce dépôt."
+                )
+            info("Dépôt passé en public.")
+        elif is_private:
             info(f"Dépôt privé existant trouvé : {data.get('html_url', remote_url)}")
         elif args.make_private:
             info("Dépôt existant PUBLIC -> passage en privé...")
@@ -334,6 +348,8 @@ def main() -> None:
                     "Il faut un token avec les droits d'administration sur ce dépôt."
                 )
             info("Dépôt passé en privé.")
+        elif args.make_public:
+            info(f"Dépôt déjà public : {data.get('html_url', remote_url)}")
         else:
             die(
                 f"Le dépôt {owner}/{repo} existe déjà mais il est PUBLIC. "

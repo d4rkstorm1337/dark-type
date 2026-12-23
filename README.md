@@ -162,6 +162,18 @@ assets via `APPDIR` ou `../share/dark-type/assets`, donc l’AppImage se lance d
 quel dossier (écrit `controls.cfg` dans le dossier courant). Compatibilité limitée par la glibc
 de compilation (2.44 ici) ; Vulkan et les pilotes graphiques restent fournis par le système.
 
+### Exécutable Windows (x86_64)
+```bash
+# une fois : rustup target add x86_64-pc-windows-msvc && cargo install cargo-xwin --locked
+bash tools/build_windows.sh
+# → dist/DARK-TYPE-windows-x64/DARK-TYPE.exe + assets/
+# → dist/DARK-TYPE-windows-x64.zip (~55 Mo)
+```
+Compilation croisée MSVC via `cargo-xwin` (clang-cl/lld), CRT statique (`+crt-static`, aucun
+runtime Visual C++ à installer) et sous-système GUI (pas de console). Le dossier
+`dist/DARK-TYPE-windows-x64/` contient `DARK-TYPE.exe`, `assets/` et `LISEZMOI.txt` ; il suffit
+de lancer l’exe sur Windows 10/11 64 bits avec un GPU Vulkan/DX12.
+
 ## Jauge de coque (20 impacts), bonus d'énergie et cheat
 
 - Chaque vaisseau possède une **jauge de coque de 20 points** (affichée en barre + `COQUE x / 20`

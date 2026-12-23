@@ -271,18 +271,22 @@ fn main() {
 fn resolve_asset_dir() -> String {
     use std::path::PathBuf;
     let mut candidates: Vec<PathBuf> = Vec::new();
-    if let Ok(cwd) = std::env::current_dir() {
-        candidates.push(cwd.join("assets"));
+    if let Ok(root) = std::env::var("BEVY_ASSET_ROOT") {
+        candidates.push(PathBuf::from(root).join("assets"));
+    }
+    if let Ok(appdir) = std::env::var("APPDIR") {
+        candidates.push(PathBuf::from(appdir).join("usr/share/dark-type/assets"));
     }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             candidates.push(dir.join("assets"));
+            candidates.push(dir.join("../share/dark-type/assets"));
             candidates.push(dir.join("../../assets"));
             candidates.push(dir.join("../../../assets"));
         }
     }
-    if let Ok(root) = std::env::var("BEVY_ASSET_ROOT") {
-        candidates.insert(0, PathBuf::from(root).join("assets"));
+    if let Ok(cwd) = std::env::current_dir() {
+        candidates.push(cwd.join("assets"));
     }
     for c in &candidates {
         if c.is_dir() {

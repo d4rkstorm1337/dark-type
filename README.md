@@ -150,6 +150,18 @@ années 2000, avec les crédits du projet animés par-dessus des effets GPU et U
   suivant ; la partie s'arrête quand tous les joueurs sont hors jeu.
 - En benchmark : `--players 2` force le mode 2 joueurs (le bot pilote les deux vaisseaux).
 
+### AppImage Linux (x86_64)
+```bash
+bash tools/build_appimage.sh
+# → dist/DARK-TYPE-x86_64.AppImage (~59 Mo)
+./dist/DARK-TYPE-x86_64.AppImage
+```
+Le script compile la release, embarque le binaire strippé, les assets, `libasound`/`libgcc_s`,
+l’icône et le `.desktop`, puis génère l’AppImage avec `appimagetool`. Le binaire recherche ses
+assets via `APPDIR` ou `../share/dark-type/assets`, donc l’AppImage se lance depuis n’importe
+quel dossier (écrit `controls.cfg` dans le dossier courant). Compatibilité limitée par la glibc
+de compilation (2.44 ici) ; Vulkan et les pilotes graphiques restent fournis par le système.
+
 ## Jauge de coque (20 impacts), bonus d'énergie et cheat
 
 - Chaque vaisseau possède une **jauge de coque de 20 points** (affichée en barre + `COQUE x / 20`

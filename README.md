@@ -79,13 +79,22 @@ Le bouton **CREDITS** (ou l'écran « about ») lance une mini-cracktro de style
 années 2000, avec les crédits du projet animés par-dessus des effets GPU et UI :
 
 - **Shader UI plein écran** (`assets/shaders/cracktro.wesl`, matériau `CracktroMaterial`
-  dans `src/cracktro.rs`) :
+  dans `src/cracktro.rs`), avec une collection d'effets classiques de démo :
   - **starfield radial warp** sur 3 couches (étoiles filant vers l'extérieur) + étoiles fixes
     scintillantes ;
   - **plasma organique animé** (`plasma_field`) : volutes colorées magenta/cyan/violet/or
     en déformation sinusoïdale et veines lumineuses, en fond et renforcé sur les bords
     derrière les vectorballs et les VU-mètres ;
-  - **grille néon en perspective** façon démo PC ;
+  - **Rotozoom** : damier psychédélique tournant et zoomant en arrière-plan ;
+  - **Tunnel** : couloir torique en perspective avec alvéoles et lueurs pulsées sur les bords ;
+  - **Floorcasting** : sol en perspective avec damier et lignes néon fuyant vers l'horizon ;
+  - **Kefrens Bars** : barres horizontales ondulantes et colorées derrière les crédits ;
+  - **Twister** : deux rubans vrillés en damier de chaque côté de l'écran ;
+  - **Dot-matrix / Shadebobs** : métaballes mobiles quantifiées sur une grille de LED ;
+  - **Lens / Magnifier** : deux loupes circulaires animées (grossissement ~2×, anneau néon,
+    reflet) qui magnifient toute la scène de fond ;
+  - **Flat / Gouraud / Phong Shading** : trois cubes 3D tournants en démonstration sous la
+    tagline (facettes plates cyan, dégradé lissé magenta, reflet spéculaire doré) ;
   - **copper bars** arc-en-ciel animées en bas de l'écran (et rappel en haut) ;
   - **glitchs horizontaux** aléatoires (tranches raster décalées) + salve de glitch à l'ouverture ;
   - **CRT** : scanlines, barre de balayage qui remonte, flicker, grain, vignette, aberration
